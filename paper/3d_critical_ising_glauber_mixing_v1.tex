@@ -1,0 +1,923 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Glauber Dynamics for the Critical 3D Ising Model Mixes in Polynomial Time}, pdfauthor={Dave Goel}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\tmix}{t_{\mathrm{mix}}}
+\newcommand{\bc}{\beta_c}
+
+\title[Critical Ising Glauber dynamics in three dimensions]{Glauber Dynamics for the Critical 3D Ising Model Mixes in Polynomial Time}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82C20; Secondary 60K35, 60J27, 82B27}
+\keywords{Ising model, Glauber dynamics, critical slowing down, mixing time, spectral gap, modified log-Sobolev inequality, entropy factorization, three-dimensional critical point}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$First version: December 18, 2026.\footnotemark[1]\quad This version: December 18, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that single-site heat-bath Glauber dynamics for the nearest-neighbour ferromagnetic Ising model on the cubic
+lattice $\Z^3$, run exactly at the critical temperature, mixes in a time polynomial in the side length $L$ of the box.
+The bound holds for every boundary condition, for periodic boxes, and for arbitrary site-dependent external fields, and it
+comes with polynomial bounds on the inverse spectral gap and on the inverse modified logarithmic Sobolev constant.
+This answers, in three dimensions, a question of Lubetzky and Sly, who proved the two-dimensional case and asked for an
+upper bound on the inverse gap of the critical Ising model in dimensions $d\ge 3$. To our knowledge, no polynomial upper
+bound for Glauber dynamics at the critical temperature was previously known in three dimensions. The critical input for
+the upper bounds, used as a black box, is a decoupling estimate from Huang's recent construction of the three-dimensional Ising conformal field theory.
+We also show that at criticality, in zero field with all couplings equal to $\beta_c$, the spectral gap is at most
+$C/L^{2}$ on free cubes of odd side $L$ and on periodic boxes of side $L$, so the relaxation time there lies between
+$cL^{2}$ and $L^{C}$; and, building on the author's recent work on the ordered phase, that on the ordered side
+$\beta=\beta_c+t$ the upper bounds persist with an extra factor $\exp[C(L/N(t))^{2}]$, where $N(t)=t^{-\nu+o(1)}$ and
+$\nu$ is the correlation-length exponent of the disordered phase. Finally, in zero field, the infinite-volume critical
+dynamics on $\Z^3$ relaxes polynomially fast from every initial configuration.
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (all times UTC).\\
+2026-12-18, 09:00 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25374729}{doi:10.5281/zenodo.25374729} (latest version at \href{https://doi.org/10.5281/zenodo.25374728}{doi:10.5281/zenodo.25374728}); GitHub (tag v1): \url{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing}}
+\setcounter{footnote}{1}
+
+\section{Introduction and main results}\label{sec:intro}
+
+\noindent\textbf{Contributions.}
+\begin{itemize}
+\item We prove that critical heat-bath Glauber dynamics for the Ising model on $\Z^3$ has inverse spectral gap, inverse
+  modified log-Sobolev constant and mixing time at most $CL^{C}$ on boxes of side $L$, uniformly over boundary conditions,
+  fields and periodic boxes. This resolves the three-dimensional case of the Lubetzky--Sly (2010) problem on critical
+  slowing down; previously the polynomial bound was known only for $d=2$ \cite{LS} and, in $d\ge 5$, on boxes with free or
+  fixed $\pm$ boundary conditions \cite{BD}.
+\item In zero field with all couplings equal to $\bc$, we prove the lower bound $\gap\le C/R^{2}$ on the free critical cube of
+  radius $R$ (Theorem~\ref{thm:lower}), using correlated block sums, and the same bound $\gap\le C/L^{2}$ on the periodic box
+  $\mathbb T_L$ (Corollary~\ref{cor:lower-torus}). Masaoka, Soejima and Watanabe proved $\gap\le C(\log L/L)^{2}$ on periodic
+  boxes for all $\beta\ge\bc$ in every $d\ge2$ \cite{MSW}; at $\beta=\bc$ in $d=3$ we remove the logarithm. Together with
+  Theorem~\ref{thm:main}, the zero-field relaxation time at criticality lies between $cL^{2}$ and $L^{C}$, on free and periodic
+  boxes. (Some restriction on the field is needed here: a uniform field that grows suitably with $L$ keeps the gap bounded
+  away from zero.)
+\item On the ordered side $\beta=\bc+t$ (Theorem~\ref{thm:heated}), the same upper bounds hold with an extra factor
+  $\exp[C(L/N(t))^2]$. Here $N(t)=t^{-\nu+o(1)}$, with $\nu$ the correlation-length exponent of the disordered phase, so
+  mixing stays polynomial for $t\le L^{-1/\nu-\epsilon}$. This part rests on the ordered-phase results of \cite{GoelOrd}.
+\item For the infinite-volume critical dynamics on $\Z^3$ in zero field, the law of the spins on any finite set converges to
+  equilibrium at a polynomial rate, uniformly over initial configurations, and the equilibrium autocovariance of every bounded
+  local observable decays polynomially (Corollary~\ref{cor:infinite}). Hu \cite{Hu} obtained polynomial decay of the spin
+  autocorrelation in every $d\ge2$ under a finite-volume log-Sobolev inequality and a one-arm bound; in $d=3$ we give a direct
+  proof by monotone coupling.
+\end{itemize}
+The block schemes we use are standard: the two-block entropy step is a quasi-factorization of entropy in the sense of
+Cesi, Dai Pra--Paganoni--Posta and Caputo--Menz--Tetali \cite{Cesi,DPP,CMT}, the spectral version is Martinelli's
+block-dynamics comparison \cite{Martinelli}, and the recursion over scales follows Martinelli--Olivieri and
+Dyer--Sinclair--Vigoda--Weitz \cite{MO,DSVW}. The new ingredient is the three-dimensional critical input,
+Theorem~\ref{thm:huang}, which makes the constant loss per scale uniform.
+
+\subsection{Setting}
+Let $\bc$ be the critical inverse temperature of the nearest-neighbour Ising model on $\Z^3$. For a finite $\Lambda\subset\Z^3$,
+couplings $J=(J_{xy})$ on nearest-neighbour edges meeting $\Lambda$ with $0\le J_{xy}\le\bc$, a boundary condition
+$\xi\in\{-1,+1\}^{\Z^3\setminus\Lambda}$ and a field $h\in\R^{\Lambda}$, let
+\[
+\mu(\sigma)=\mu^{\xi}_{\Lambda,J,h}(\sigma)\ \propto\
+\exp\Big(\sum_{\{x,y\}\subset\Lambda}J_{xy}\sigma_x\sigma_y+\sum_{x\in\Lambda,\,y\notin\Lambda}J_{xy}\sigma_x\xi_y
++\sum_{x\in\Lambda}h_x\sigma_x\Big),\qquad \sigma\in\{-1,+1\}^{\Lambda}.
+\]
+Free boundary conditions correspond to $J_{xy}=0$ across $\partial\Lambda$. The periodic box $\mathbb T_L=(\Z/L\Z)^3$ is
+treated in Section~\ref{sec:torus}. Heat-bath Glauber dynamics resamples, at rate one per site, the spin $\sigma_x$ from
+its conditional law under $\mu$ given $\sigma_{\Lambda\setminus\{x\}}$. Its Dirichlet form is
+$\mathcal E(f,f)=\sum_{x\in\Lambda}\mu\big[\Var_x(f)\big]$.
+
+\begin{theorem}[Polynomial mixing at criticality]\label{thm:main}
+There is $C<\infty$ such that for every $L\ge2$, every $\Lambda$ contained in a box of side $L$ or equal to $\mathbb T_L$,
+every $J$ with $0\le J\le\bc$, every boundary condition $\xi$ and every field $h$:
+\begin{enumerate}
+\item $\gap(\Lambda,\xi,J,h)\ \ge\ L^{-C}$;
+\item the modified log-Sobolev constant $\rho$ satisfies $\rho^{-1}\le L^{C}$, i.e.\
+  $\Ent_\mu(f)\le L^{C}\,\mathcal E(f,\log f)$ for all $f>0$;
+\item the total-variation mixing time from the worst initial state satisfies $\tmix\le L^{C}$.
+\end{enumerate}
+\end{theorem}
+Here $\Lambda$ is nonempty and $\tmix=\tmix(1/4)$; Section~\ref{sec:tmix} bounds $\tmix(\delta)$ for every $\delta\in(0,1)$.
+
+\subsection{Input from the three-dimensional critical point}
+The only critical input for Theorem~\ref{thm:main} is a decoupling estimate of Huang \cite[Corollary~14.7, p.~86]{Huang}, proved there as part of the
+construction of the three-dimensional Ising conformal field theory. For finite disjoint sets $B,D\subset\Z^3$ write
+$\mu_{BD}$ for the joint law of $(\sigma_B,\sigma_D)$ and $\mu_B,\mu_D$ for its marginals.
+
+\begin{theorem}[Huang {\cite[Cor.~14.7 and \S14.4.1]{Huang}}]\label{thm:huang}
+For all $0<c_1\le C_1<\infty$ there is $K=K(c_1,C_1)<\infty$ with the following property. Let $\mu$ be the Ising measure on a
+finite subgraph of $\Z^3$ with couplings $0\le J\le\bc$, arbitrary real fields, and arbitrary pins at sites outside $B\cup D$.
+If $\operatorname{diam}B\le C_1\ell$ and $\operatorname{dist}(B,D)\ge c_1\ell$ for some $\ell\ge1$ (diameters and distances in
+the $\ell^\infty$ metric; any other norm changes only the constants), then for all assignments $b,e$ of positive probability
+\[
+\Big|\log\frac{\mu_{BD}(b,e)}{\mu_B(b)\,\mu_D(e)}\Big|\ \le\ K .
+\]
+\end{theorem}
+
+We use Theorem~\ref{thm:huang} exactly as stated, as a black box. For the reader's orientation: Huang first proves that on
+the full critical lattice in zero field, the spin $\sigma$-fields of a cube $Q_s$ and of the exterior of $Q_R$, $R\ge C_0s$,
+have joint density within $1\pm C\sqrt{A_R/A_s}$ of the product \cite[Thm.~14.5]{Huang}, where $A_s=\chi_s/s^3$ is Huang's
+critical scale function (recalled in Section~\ref{sec:lower}); a ghost-spin argument based on the
+inequality of Ding, Song and Sun, together with Griffiths' inequalities, transfers this to arbitrary fields, pins, weakened
+bonds and subgraphs \cite[\S14.4.1, (14.12)--(14.13)]{Huang}; and a bounded cover by small patches gives the comparable-scale
+form \cite[proof of Cor.~14.7]{Huang}. Because enlarging couplings only increases the bound, every $0\le J\le\bc$ is covered,
+in particular every homogeneous $\beta\le\bc$.
+
+\subsection{Strategy}
+In two dimensions Lubetzky and Sly derived spatial mixing at $\bc$ from RSW crossing estimates for the random-cluster model
+and used it to run a block-dynamics recursion. In three dimensions no crossing estimates of that kind are available, and a
+union bound over a separating surface fails: the influence of the boundary on a single spin decays only like a small power of
+$L$, while the surface has $\asymp L^2$ sites. Theorem~\ref{thm:huang} avoids this. It controls the \emph{joint} law of two whole
+separated regions at once, at bounded cost, uniformly in everything else. Cutting a box into two overlapping halves, the two
+regions outside the halves are separated by the overlap, so their joint law is within a constant factor of a product. This
+gives a two-block factorization of entropy (or a two-block spectral bound) with a constant loss, and iterating over
+$O(\log L)$ scales turns constant losses into a polynomial. We give two independent proofs of Theorem~\ref{thm:main}: an
+entropy proof (Section~\ref{sec:mlsi}) and a spectral proof of part (1) for boxes (Section~\ref{sec:gap}).
+
+\section{Entropy proof, including periodic boundary conditions}\label{sec:mlsi}
+
+\subsection{Static input}
+We use the following part of Huang's conditional odds estimate
+\cite[Corollary~14.7, p.~86]{Huang}. Suppose $U,W$ are disjoint sets of
+free spins in a finite subgraph of $\Z^3$ as in Theorem~\ref{thm:main}.
+For fixed $b,B>0$, if $\operatorname{diam}_\infty U\le Bs$ and
+$\operatorname{dist}_\infty(U,W)\ge bs$ for some $s\ge1$, then
+\begin{equation}\label{eq:ent-input}
+ \left|\log\frac{\mu(\sigma_U=u,\sigma_W=w)}
+                    {\mu(\sigma_U=u)\mu(\sigma_W=w)}\right|
+ \le K(b,B)
+\end{equation}
+for all assignments $u,w$ of positive probability. No separation from additional pins is
+required. Indeed \cite[\S14.4.1, (14.12)--(14.13)]{Huang} compares the
+cross ratios under arbitrary fields and pins with those from the
+zero-field full critical lattice, allowing deletion or weakening of bonds.
+Fields on a finite vertex set have finite support. The last sentence of
+the corollary gives \eqref{eq:ent-input}. We pass from lattice subgraphs
+to periodic geometry below.
+
+\subsection{Separated remainders, including periodic boxes}\label{sec:torus}
+Allow any subset $V$ of the original box or torus to remain free.
+Each other site is pinned or removed by setting all its incident
+couplings to zero. Pinning a site changes only the fields of its
+neighbours. Keep a rectangular container for $V$, initially the
+whole box or torus. A side is an interval, a full periodic coordinate,
+or a contiguous arc in a periodic coordinate. We count lengths in sites.
+All proper arcs used below have length at most $4L/5$.
+
+If the maximum side length $\ell$ is at least $200$, split along a
+longest direction. In an interval or arc take the first and last
+$\lfloor\ell/4\rfloor$ layers as the two remainders $U,W$, retaining
+only sites in $V$. In a full periodic direction take arcs of this
+length starting at $0$ and $\lfloor\ell/2\rfloor$. The remainders are
+separated in the ambient maximum metric by at least $\ell/6$, also
+around the back of any proper arc since the unused part has length
+at least $L/5$. Each of the two children $V\setminus U,V\setminus W$
+fits in a container with the chosen side reduced to at most
+$4\ell/5$. Empty remainders cause no difficulty since their layers then
+contain no free sites. After at most three successive cuts on any branch
+the maximum side has decreased to at most $4\ell/5$.
+
+\begin{lemma}\label{lem:ent-density}
+The joint law of $(\sigma_U,\sigma_W)$ has density between $e^{-K}$
+and $e^K$ relative to the product of its marginals, for an absolute
+constant $K$, including after any conditioning used above.
+\end{lemma}
+\begin{proof}
+If either remainder is empty the density is one. In the lattice case
+$\operatorname{diam}_\infty U\le\ell$ and
+$\operatorname{dist}_\infty(U,W)\ge\ell-2\lfloor\ell/4\rfloor+1\ge\ell/2$,
+so \eqref{eq:ent-input} applies with $s=\ell$, $b=1/2$ and $B=1$.
+In the periodic case, partition the part of the rectangle containing $U$
+into patches of side at most $a=\lfloor\ell/100\rfloor$, intersecting
+each with $U$. The number of patches is bounded by an absolute constant.
+For each nonempty patch $P$ draw a cube of radius $3a$ about a site of
+$P$. It misses $W$ and lifts isomorphically to a lattice cube.
+Fix any assignments on earlier patches. Write $S$ for the still free
+sites of the outermost layer of this cube.
+
+Given $\sigma_S$, the law of the interior is unchanged if we drop all
+bonds from the cube to its exterior. Use \eqref{eq:ent-input} on this
+free chart with all induced fields retained. Since $P$ has maximum-norm
+diameter at most $a$ and its distance from $S$ is at least $2a$, we
+may take $s=a$ and $K_0=K(1,1)$. Thus for any fixed patch assignment its conditional
+probabilities under any two shell assignments have ratio at most
+$e^{2K_0}$. An empty shell gives independence.
+Averaging against the shell laws with and without the observation
+$\sigma_W=w$ preserves this comparison by the nearest-neighbour Markov
+property. Multiplication along the chain rule for the patch assignments
+gives the assertion.
+\end{proof}
+
+\subsection{Entropy factorization and modified logarithmic Sobolev inequality}
+Write $P_A f=\mu[f\mid\sigma_{V\setminus A}]$ and
+$H_A(f)=\mu[f\log f]-\mu[(P_A f)\log(P_A f)]$ for $A\subseteq V$,
+with $0\log0=0$. In particular $H_V(f)=\Ent_\mu(f)$.
+We abbreviate singleton subscripts by the corresponding site.
+
+\begin{proposition}\label{prop:ent-factor}
+Uniformly over the measures of Theorem~\ref{thm:main}, for $f\ge0$,
+\begin{equation}\label{eq:ent-factor}
+ \Ent_\mu(f)\le A_L\sum_{i\in V} H_i(f),\qquad A_L=C(2+L)^C.
+\end{equation}
+\end{proposition}
+\begin{proof}
+For the remainders of Lemma~\ref{lem:ent-density} put
+$R=V\setminus(U\cup W)$, $g=P_R f$, $\rho=\mu_{U,W}$ and
+$\pi=\mu_U\otimes\mu_W$. For a joint law $\lambda$ write
+$H^\lambda_{U\mid W}(g)$ for the expected entropy in $U$ given $W$.
+Pointwise minimization on each fiber gives
+\[
+ H^\lambda_{U\mid W}(g)
+  =\inf_{a=a(\sigma_W)>0}\lambda\big[g\log(g/a)-g+a\big],
+\]
+taking a limit on zero-mean fibers. Constant $a$ gives the formula
+for full entropy. Since the integrand is nonnegative, replacing $\rho$
+by $\pi$ or conversely costs at most $e^K$ for each of these functionals.
+Product entropy tensorizes by the chain rule and convexity of entropy
+in its argument. Indeed the entropy in $W$ of the $U$-average is at
+most the $U$-average of the entropies in $W$ by joint convexity of
+$x\log(x/y)-x+y$. Thus
+\[
+ \Ent_\rho(g)\le e^K\Ent_\pi(g)\le
+ e^{2K}\big(H^\rho_{U\mid W}(g)+H^\rho_{W\mid U}(g)\big).
+\]
+By conditioning in stages,
+\[
+ H_V(f)=H_R(f)+\Ent_\rho(g),\qquad
+ H_{V\setminus W}(f)=H_R(f)+H^\rho_{U\mid W}(g).
+\]
+Using also the latter identity with $U,W$ exchanged and $H_R(f)\ge0$ yields
+\begin{equation}\label{eq:ent-two}
+ H_V(f)\le e^{2K}\big(H_{V\setminus W}(f)+H_{V\setminus U}(f)\big).
+\end{equation}
+
+Apply the child bounds conditionally on each frozen remainder and
+average. The single-site terms are exactly $H_i(f)$ after averaging,
+since the other spins are all fixed in the single-site operation.
+A site can occur in both children, so each generation costs at most
+$2e^{2K}$.
+
+At a leaf there are $n<200^3$ free sites. Let $\nu=\bigotimes_i\nu_i$
+be the product law with the same fields, including all contributions
+from pinned neighbours. The internal interaction has absolute value at
+most $3\bc n$, so $e^{-6\bc n}\le d\mu/d\nu\le e^{6\bc n}$.
+At a given site the free neighbours shift the field by at most $6\bc$,
+so the conditional density relative to $\nu_i$ lies between
+$e^{-12\bc}$ and $e^{12\bc}$. By the variational formula above,
+product tensorization and the single-site comparison,
+\[
+ \Ent_\mu(f)\le e^{6\bc n}\Ent_\nu(f)
+ \le e^{6\bc n}\sum_i\nu[\Ent_{\nu_i}(f)]
+ \le e^{12\bc(n+1)}\sum_i H_i(f).
+\]
+In the last step we compared the single-site entropies at fixed
+remaining spins and then used $d\nu/d\mu\le e^{6\bc n}$ to average.
+This gives constant cost at every leaf. The recursion has depth
+$O(\log(2+L))$, proving the proposition.
+\end{proof}
+
+For positive $f$ the generator $\mathcal L=\sum_i(P_i-I)$ satisfies
+\[
+ \mathcal E(f,\log f)=-\mu[(\mathcal L f)\log f]
+ =\sum_i\mu\big[P_i(f\log f)-(P_i f)P_i(\log f)\big]
+ \ge\sum_i H_i(f)\ge A_L^{-1}\Ent_\mu(f)
+\]
+by Jensen's inequality. Reversibility and differentiation give entropy
+decay at rate at least $1/A_L$ for probability densities, including
+initial densities with zeros by continuity. Expanding
+\eqref{eq:ent-factor} at $1+\epsilon f$ to second order also gives
+$\Var_\mu(f)\le A_L\mathcal E(f,f)$.
+
+\begin{remark}[Logarithmic Sobolev inequality for bounded fields]\label{rem:lsi}
+If $|h_i|\le H$, then $\Ent_\mu(f^2)\le 4\cosh^2(H+6\bc)\,A_L\mathcal E(f,f)$
+for every real $f$. Indeed, for a two-point law $\pi=(p,1-p)$ with $0<p<1$
+and $f=(u,v)\ne0$, the bound $\log x\le x-1$ and Cauchy--Schwarz give
+\[
+ \Ent_\pi(f^2)\le\frac{\Var_\pi(f^2)}{\pi[f^2]}
+ =\Var_\pi(f)\frac{(u+v)^2}{pu^2+(1-p)v^2}
+ \le\frac{\Var_\pi(f)}{p(1-p)} .
+\]
+Each single-site conditional field has absolute value at most $H+6\bc$,
+including fixed neighbours. Hence $1/[p(1-p)]\le4\cosh^2(H+6\bc)$,
+and \eqref{eq:ent-factor} applied to $f^2$ proves the claim.
+\end{remark}
+
+\subsection{Worst-start mixing with arbitrary fields}\label{sec:tmix}
+The entropy of a point mass need not be uniformly bounded in the
+external fields. Suppose $n=|V|\ge1$ and $0<\delta<1$. Run the chain
+for $s=\log(2n/\delta)$ and condition on all clocks having rung.
+The discarded probability is at most $\delta/2$. Fix a clock schedule
+on this event. At the last update of $i$, conditional on all previous
+updates, the probability of either sign $a$ is at most
+$e^{12\bc}\pi_i(a)$, where $\pi_i(a)=e^{ah_i}/(2\cosh h_i)$.
+Indeed the neighbouring spins shift the field by at most $6\bc$.
+Here the fields include the contributions of all fixed spins.
+Later updates leave that spin unchanged. Since the clocks are independent
+of the update randomness, the same marginal bound holds after averaging
+over the good schedules.
+
+Write $\lambda$ for the resulting good-event law. Comparison with the
+product field law gives
+\[
+ D(\lambda\Vert\mu)\le\lambda[-\log\mu]
+ \le 6\bc n+e^{12\bc}\sum_i\sum_{a=\pm1}\pi_i(a)\log(1/\pi_i(a))
+ \le C_1 n
+\]
+with $C_1\ge1$. Use fresh clocks and entropy decay for an additional
+$A_L\log(2C_1 n/\delta^2)$ time units. Pinsker's inequality then gives
+total variation distance at most $\delta/2$ from the good start.
+Restoring the discarded schedules gives distance at most $\delta$.
+This proves the claimed worst-start bound.
+
+For the discrete chain with uniform site selection, take
+$\lceil n\log(2n/\delta)\rceil$ preliminary steps. Since each $P_i$
+is self-adjoint in $L^2(\mu)$, one step sends a density $f$ relative
+to $\mu$ to $\frac1n\sum_i P_i f$. Convexity and
+$\Ent_\mu(P_i f)=\Ent_\mu(f)-H_i(f)$ give entropy contraction by a
+factor at most $1-1/(n A_L)$ per subsequent step.
+\section{A second proof of the gap bound}\label{sec:gap}
+
+
+This section gives a proof of Theorem~\ref{thm:main}(1) on rectangular boxes that is independent of the entropy argument.
+The cases of arbitrary subsets $\Lambda$ and of periodic boxes follow from Section~\ref{sec:mlsi}. The proof uses
+Theorem~\ref{thm:huang} only through the lower half of its density bound. The reduction in this section uses no
+monotonicity: there is no coupling, censoring, or random-cluster representation, so fields of either sign cause no
+difficulty. (Huang's proof of Theorem~\ref{thm:huang} itself uses Griffiths' inequalities and the Ding--Song--Sun
+inequality \cite[\S14.4.1]{Huang}.)
+
+Throughout, a \emph{box} is $\Lambda=\prod_{i=1}^3[a_i,a_i+s_i)\cap\Z^3$ with side lengths $s_i\ge1$, and
+$\ell(\Lambda)=\max_i s_i$. Let $\mathcal M$ denote the class of all measures $\mu^{\xi}_{\Lambda,J,h}$ on boxes, with
+$0\le J\le\bc$, arbitrary boundary condition and arbitrary field. If $B\subset\Lambda$ is a sub-box and
+$\tau\in\{-1,+1\}^{\Lambda\setminus B}$, then $\mu(\,\cdot\mid\sigma_{\Lambda\setminus B}=\tau)$ is again in
+$\mathcal M$, on $B$, with the boundary condition formed by $\tau$ and $\xi$ and with field $h|_B$. For
+$A\subset\Lambda$ write $\mathcal F_A=\sigma(\sigma_A)$ and $\Var_A(f)=\Var_\mu(f\mid\sigma_{\Lambda\setminus A})$.
+The boundary condition of $\mu\in\mathcal M$ pins only the finitely many spins of the outer vertex boundary, so
+Theorem~\ref{thm:huang} applies to $\mu$ and to all its conditional measures, with no exceptional boundary conditions.
+
+\begin{lemma}[Doeblin bound on maximal correlation]\label{lem:doeblin}
+Let $X,Y$ take finitely many values, with joint law $p$ and marginals $p_X,p_Y$, and suppose
+$p\ge e^{-K}\,p_X\otimes p_Y$ for some $K\ge0$. Then $\|\E[g(Y)\mid X]\|_2\le(1-e^{-K})\|g\|_2$ for every $g$ with
+$\E g(Y)=0$. Consequently the maximal correlation of $\sigma(X)$ and $\sigma(Y)$ is at most $1-e^{-K}$.
+\end{lemma}
+
+\begin{proof}
+If $K=0$ then $p=p_X\otimes p_Y$ and $\E[g(Y)\mid X]=\E g=0$. Let $K>0$ and $\theta=e^{-K}\in(0,1)$. The conditional law
+satisfies $q(\cdot\mid x)\ge\theta p_Y$, so $q(\cdot\mid x)=\theta p_Y+(1-\theta)\tilde q(\cdot\mid x)$ for a probability
+kernel $\tilde q$. Since $\E g=0$, $\E[g\mid X=x]=(1-\theta)m(x)$ with $m(x)=\int g\,d\tilde q(\cdot\mid x)$. By
+Jensen, $m(x)^2\le\int g^2\,d\tilde q(\cdot\mid x)$, and averaging over $x$ with $\E_x q(\cdot\mid x)=p_Y$ gives
+$\E_x\int g^2d\tilde q(\cdot\mid x)=(\E g^2-\theta\E g^2)/(1-\theta)=\E g^2$. Hence
+$\|\E[g\mid X]\|_2^2=(1-\theta)^2\E[m^2]\le(1-\theta)^2\|g\|_2^2$. For the last claim, if $\phi(X)$ and $\psi(Y)$ are
+centred and normalised then $\E[\phi\psi]=\E[\phi\,\E[\psi\mid X]]\le1-\theta$.
+\end{proof}
+
+\begin{lemma}[Two-block spectral bound]\label{lem:twoblock}
+Let $\Lambda=B_1\cup B_2$, $U=\Lambda\setminus B_2$, $V=\Lambda\setminus B_1$, and let $\varkappa$ be the maximal correlation of
+$\mathcal F_U$ and $\mathcal F_V$ under $\mu$. Then for every $f$,
+\[
+\mu\big[\Var_{B_1}(f)\big]+\mu\big[\Var_{B_2}(f)\big]\ \ge\ (1-\varkappa)\Var_\mu(f).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $P_1=\E_\mu[\,\cdot\mid\mathcal F_V]$ and $P_2=\E_\mu[\,\cdot\mid\mathcal F_U]$. Since $\Lambda\setminus B_1=V$,
+$\mu[\Var_{B_1}(f)]=\|f-P_1f\|_2^2$, and similarly for $B_2$. We may assume $\mu f=0$. Put $a=P_1f$, $b=P_2f$ and
+$S=\|a\|^2+\|b\|^2=\langle f,a+b\rangle\le\|f\|\,\|a+b\|$. Since $a,b$ are centred and measurable with respect to
+$\mathcal F_V$ and $\mathcal F_U$ respectively, $\langle a,b\rangle\le\varkappa\|a\|\|b\|$, so
+$\|a+b\|^2\le S+2\varkappa\|a\|\|b\|\le(1+\varkappa)S$. Thus $S\le(1+\varkappa)\|f\|^2$ and
+$\sum_i\|f-P_if\|^2=2\|f\|^2-S\ge(1-\varkappa)\|f\|^2$.
+\end{proof}
+
+\begin{lemma}[Block comparison]\label{lem:blockcomp}
+In the setting of Lemma~\ref{lem:twoblock},
+\[
+\gap(\mu)\ \ge\ \frac{1-\varkappa}{2}\ \min_{i=1,2}\ \inf_{\tau}\ \gap\big(\mu(\,\cdot\mid\sigma_{\Lambda\setminus B_i}=\tau)\big).
+\]
+\end{lemma}
+
+\begin{proof}
+For each $\tau$ the conditional measure on $B_i$ has heat-bath Dirichlet form
+$\sum_{x\in B_i}\mu[\Var_x(f)\mid\sigma_{\Lambda\setminus B_i}=\tau]$, with the same single-site variances as under $\mu$.
+Hence $\Var_{B_i}(f)\le g_*^{-1}\sum_{x\in B_i}\mu[\Var_x(f)\mid\sigma_{\Lambda\setminus B_i}]$, where $g_*$ is the minimum
+on the right of the claim. Integrate, sum over $i$, use Lemma~\ref{lem:twoblock}, and note that each site lies in at most
+two blocks: $\Var_\mu(f)\le 2(1-\varkappa)^{-1}g_*^{-1}\mathcal E(f,f)$.
+\end{proof}
+
+\begin{lemma}[Small boxes, uniformly in the field]\label{lem:base}
+For every $\mu\in\mathcal M$ on a box with $n$ sites, $\gap(\mu)\ge e^{-12\bc(n+1)}$.
+\end{lemma}
+
+\begin{proof}
+Absorb the boundary interaction into the field, $\tilde h_x=h_x+\sum_{y\notin\Lambda}J_{xy}\xi_y$. Let
+$\nu=\bigotimes_x\nu_x$ with $\nu_x(s)\propto e^{\tilde h_xs}$. Then $d\mu/d\nu=e^W/\nu(e^W)$ with
+$W=\sum_{\{x,y\}\subset\Lambda}J_{xy}\sigma_x\sigma_y$ and $|W|\le3\bc n$, so $d\mu/d\nu\in[e^{-6\bc n},e^{6\bc n}]$. The
+single-site conditional law of $\mu$ at $x$ differs from $\nu_x$ by the factor $e^{s\phi}$ with $|\phi|\le6\bc$, so its
+density with respect to $\nu_x$ lies in $[e^{-12\bc},e^{12\bc}]$. Since $\Var_\pi(g)=\inf_c\pi[(g-c)^2]$, these density
+bounds give $\Var^\mu_x(f)\ge e^{-12\bc}\Var^{\nu}_x(f)$ pointwise and $\Var_\nu(f)\ge e^{-6\bc n}\Var_\mu(f)$. The
+product heat-bath dynamics for $\nu$ has gap $1$ (Efron--Stein). Therefore
+$\mathcal E(f,f)\ge e^{-12\bc}\mu\big[\sum_x\Var^\nu_x(f)\big]\ge e^{-12\bc-6\bc n}\nu\big[\sum_x\Var^\nu_x(f)\big]
+\ge e^{-12\bc-6\bc n}\Var_\nu(f)\ge e^{-12\bc(n+1)}\Var_\mu(f)$.
+\end{proof}
+
+\begin{proof}[Spectral proof of Theorem~\ref{thm:main}(1) for boxes]
+Apply Theorem~\ref{thm:huang} with $c_1=1/3$ and $C_1=\sqrt3$ to obtain $K$, and set $L_0=8$ and $\varepsilon=e^{-K}$.
+
+\emph{One step.} Let $\mu\in\mathcal M$ live on a box $\Lambda$ whose longest side $s=s_1>L_0$ points along the first axis.
+Put $B_1=[a_1,a_1+\lceil 2s/3\rceil)\times\prod_{i\ge2}[a_i,a_i+s_i)$ and
+$B_2=[a_1+\lfloor s/3\rfloor,a_1+s)\times\prod_{i\ge2}[a_i,a_i+s_i)$. Then $U=\Lambda\setminus B_2$ and $V=\Lambda\setminus B_1$
+are boxes with $\operatorname{diam}U\le\sqrt3\,s$ and $\operatorname{dist}(U,V)\ge\lceil2s/3\rceil-\lfloor s/3\rfloor\ge s/3$.
+These bounds hold for the Euclidean metric and, a fortiori, for $|\cdot|_\infty$, since $\operatorname{diam}_\infty U\le s$
+and the first coordinates of $U$ and $V$ are at least $s/3$ apart. So Theorem~\ref{thm:huang} applies with $C_1=\sqrt3$,
+$c_1=1/3$ in either metric.
+Theorem~\ref{thm:huang} with $\ell=s$ gives $\mu_{UV}\ge e^{-K}\mu_U\otimes\mu_V$. So $\varkappa\le1-\varepsilon$ by
+Lemma~\ref{lem:doeblin}, and Lemma~\ref{lem:blockcomp} gives
+$\gap(\mu)\ge(\varepsilon/2)\min_{i,\tau}\gap(\mu(\cdot\mid\sigma_{\Lambda\setminus B_i}=\tau))$. Each $B_i$ is a box with the
+sides of $\Lambda$ except that the first becomes $\le\lceil2s/3\rceil\le3s/4$, since $s\ge8$.
+
+\emph{Iteration.} Apply the step to each block whose longest side exceeds $L_0$. Along any chain of nested blocks, side $i$
+is shortened at most $\max\{0,\lceil\log_{4/3}(s_i/L_0)\rceil\}$ times, so the depth is at most
+$D\le3\big(\log_{4/3}\max\{1,\ell/L_0\}+1\big)$. The final blocks have at most $L_0^3$ sites, so Lemma~\ref{lem:base} bounds
+their gaps below by $g_0=e^{-12\bc(L_0^3+1)}$, uniformly in boundary conditions and fields. Hence, with
+$a=3\log(2/\varepsilon)/\log(4/3)$,
+\[
+\gap(\mu)\ \ge\ g_0(\varepsilon/2)^D\ \ge\ g_0(\varepsilon/2)^3\max\{1,\ell/L_0\}^{-a}\ \ge\ g_0(\varepsilon/2)^3\,\ell^{-a},
+\]
+which is $\ge\ell^{-C}$ for all $\ell\ge2$, with $C=a+\log_2\!\big(g_0^{-1}(2/\varepsilon)^3\big)$.
+\end{proof}
+
+\begin{remark}\label{rem:gap-scope}
+The argument uses neither the upper half of Theorem~\ref{thm:huang} nor any property of the field. Periodic boxes are not
+subgraphs of $\Z^3$ and are treated in Section~\ref{sec:torus}. For a mixing time that is uniform in the field, condition on
+the clock schedule. Once every site has rung, the law of the configuration has density at most
+$\prod_x\sup_\eta\mu(\sigma_x\mid\eta)/\inf_\eta\mu(\sigma_x\mid\eta)\le e^{24\bc n}$ with respect to $\mu$. This follows
+from the chain rule $\mu(\sigma)=\prod_x\mu(\sigma_x\mid\sigma_{\text{earlier}})$ in last-update order, together with
+$\sup_\eta\mu(s\mid\eta)/\inf_\eta\mu(s\mid\eta)\le e^{24\bc}$ for every field. (The constant is $24$: the neighbour sum
+ranges over $[-6,6]$, and when the field opposes $s$ the ratio tends to $e^{2\cdot12\bc}$. Any constant here changes only
+$C$.) The $L^2$ contraction from this warm start
+then gives $\tmix\le\gap^{-1}(12\bc n+\log8)+\log(8n)\le L^{C}$; by time $\log(8n)$ some site has not rung with
+probability at most $ne^{-\log(8n)}=1/8$, for every $n\ge1$.
+\end{remark}
+\section{A lower bound on the relaxation time}\label{sec:lower}
+
+The polynomial in Theorem~\ref{thm:main} cannot be smaller than $R^2$. Masaoka, Soejima and Watanabe~\cite{MSW} prove
+$\gap\le C(\log L/L)^2$ on periodic boxes, for every $\beta\ge\bc$ in every dimension $d\ge2$, by the mechanism of Gosset and
+Huang~\cite{GH}: a spectral gap forces correlations of well separated observables to decay, and at criticality they do not.
+We remove the logarithm only at $\beta=\bc$ in $d=3$, on free cubes here and on periodic boxes in
+Section~\ref{sec:lower-torus}. The input is a pair of correlated block sums: two block sums, at distance comparable to their
+size, whose correlation is bounded away from zero; Huang's two-point estimates provide it. This does not determine the dynamical exponent, since the power in
+Theorem~\ref{thm:main} is not computed.
+
+\begin{theorem}\label{thm:lower}
+Let $Q_R=[-R,R]^3\cap\Z^3$ with free boundary condition, all couplings equal to $\bc$ and zero field. There is $C<\infty$
+such that $\gap(Q_R)\le C/R^2$ for all $R\ge1$.
+\end{theorem}
+
+\paragraph{Inputs.}
+Let $G(z)=\langle\sigma_0\sigma_z\rangle$ be the infinite-volume critical pair, $\chi_r=\sum_{z\in Q_r}G(z)$ and
+$A_r=\chi_r/r^3$ \cite[(1.3)]{Huang}. Cubes and distances between lattice points use $|\cdot|_\infty$. For the free measure on
+$Q_R$ write $G_R(x,y)=\langle\sigma_x\sigma_y\rangle_{Q_R}$.
+\begin{itemize}
+\item[(G1)] $G(z)\asymp A_r$ uniformly for $|z|_\infty=r\ge1$ \cite[Thm.~4.7, (4.20)]{Huang}.
+\item[(G2)] $0\le G(x-y)-G_R(x,y)\le C_3A_R$ for $x,y\in Q_{R/2}$ \cite[Lemma~4.8, (4.25)]{Huang}.
+\item[(G3)] There are $1<p_-<p_+<3/2$ and $c,C$ such that $c(L/r)^{p_-}\le A_r/A_L\le C(L/r)^{p_+}$ for $1\le r\le L$
+  \cite[\S7.3.3, (7.12)]{Huang}. In particular $A_{2r}\asymp A_r$, and more generally $A_s\asymp A_r$ for
+  $r\le s\le Kr$, with constants depending on $K$.
+\end{itemize}
+
+\begin{lemma}[A correlated pair]\label{lem:corrpair}
+There are $\delta\in(0,1/20]$, $c_0>0$ and $R_0$ with the following property. For $R\ge R_0$ put $m=\lfloor\delta R\rfloor$,
+$A=[0,m-1]^3\cap\Z^3$, $B=A+3m\,e_1$, $U=\sum_{x\in A}\sigma_x$ and $V=\sum_{y\in B}\sigma_y$. Then $A,B\subset Q_{R/2}$,
+the graph distance from $A$ to $B$ is at least $2m+1$, and under the free measure $\mu$ on $Q_R$ we have
+$\E_\mu U=\E_\mu V=0$ and $\operatorname{Corr}(U,V)\ge c_0$.
+\end{lemma}
+
+\begin{proof}
+Since $4m\le R/5$, both cubes lie in $Q_{R/2}$. For $x\in A$ and $y\in B$ the first coordinates differ by between $2m+1$
+and $4m-1$, and the others by at most $m-1$. So $2m+1\le|x-y|_\infty\le4m-1$, which also gives the distance claim. The means
+vanish by spin-flip symmetry.
+
+\emph{Covariance.} By (G1) and the left inequality of (G3) with $L=4m$, $G(x-y)\ge cA_{|x-y|_\infty}\ge c'A_{4m}$. The
+right inequality of (G3) with $L=4m$, $r=m$ gives $A_{4m}\ge C^{-1}4^{-p_+}A_m$, so $G(x-y)\ge c_1A_m$. The left
+inequality with $L=R$, $r=m$ gives $A_R\le c^{-1}(m/R)^{p_-}A_m\le c^{-1}\delta^{p_-}A_m$. Fix $\delta$ so small that
+$C_3c^{-1}\delta^{p_-}\le c_1/2$. Then (G2) gives
+$\operatorname{Cov}(U,V)=\sum_{x\in A,y\in B}G_R(x,y)\ge|A||B|\,(c_1A_m-C_3A_R)\ge\tfrac{c_1}2\,m^6A_m$.
+
+\emph{Variances.} By the left inequality of (G2) (Griffiths), and since $x-x'\in Q_{m-1}$ for $x,x'\in A$,
+$\Var(U)=\sum_{x,x'\in A}G_R(x,x')\le|A|\,\chi_{m-1}\le m^3\chi_m=m^6A_m$, and likewise for $V$. Hence
+$\operatorname{Corr}(U,V)\ge c_1/2=:c_0$.
+\end{proof}
+
+\paragraph{Layer projections.}
+Let $\mu$ be the free measure on $Q_R$. For $x\in Q_R$ let $E_x=\E_\mu[\,\cdot\mid\sigma_{Q_R\setminus\{x\}}]$. These are
+orthogonal projections on $L^2(\mu)$ with $E_x1=1$. The heat-bath generator is $-\sum_x(I-E_x)$, its Dirichlet form is
+$\mathcal E(f,f)=\sum_x\|(I-E_x)f\|_2^2$, and $\gamma=\gap(Q_R)$ satisfies $\gamma\|f\|_2^2\le\mathcal E(f,f)$ for
+$f\perp1$. Testing $f=\sigma_0$ gives $\gamma\le1$. If $x$ and $y$ are not adjacent, then $E_xE_y=E_yE_x$. A \emph{layer} is
+a product $\Pi_S=\prod_{x\in S}E_x$ over a set $S$ of pairwise non-adjacent sites; it is again an orthogonal projection.
+Let $\Pi_e,\Pi_o$ be the layers of even and odd sites, let $\mathrm{DL}=\Pi_o\Pi_e$, and let
+$\mathcal Q=\mathrm{DL}^*\mathrm{DL}=\Pi_e\Pi_o\Pi_e$. Thus $\mathcal Q^j$ is a product of $3j$ layers.
+
+For a function $H$ write $\operatorname{supp}H$ for the smallest set $S$ such that $H$ is $\sigma(\sigma_S)$-measurable, and
+$S^{+j}$ for the closed graph $j$-neighbourhood of $S$.
+
+\begin{lemma}[Light cone]\label{lem:lightcone}
+Let $\operatorname{supp}U\subset A$ and $\operatorname{supp}V\subset B$, and let $W=\Pi_{S_m}\cdots\Pi_{S_1}$ be a product of
+$m$ layers. If the graph distance from $A$ to $B$ is at least $m$, then $\langle U,WV\rangle_\mu=\E_\mu[UV]$.
+\end{lemma}
+
+This is the classical counterpart of the light-cone step of Gosset and Huang~\cite{GH}.
+
+\begin{proof}
+Let $\operatorname{supp}H\subset S$. If $x\notin S$, then $E_xH=H$. If $x\in S$, then by the Markov property
+$E_xH(\sigma)=\sum_{s=\pm1}H(\sigma^{x\to s})\,\mu(\sigma_x=s\mid\sigma_{N(x)})$, so $\operatorname{supp}E_xH\subset
+S\cup N(x)$. For a layer $\Pi_C$ this gives $\Pi_CH=\Pi_{C\cap S}\Pi_{C\setminus S}H=\Pi_{C\cap S}H$ and
+$\operatorname{supp}\Pi_CH\subset S^{+1}$. If moreover $S\cap A=\varnothing$, then $\Pi_{C\cap S}$ is a product of commuting
+orthogonal projections, hence self-adjoint, and it fixes $U$. So
+\[
+\langle U,\Pi_CH\rangle=\langle U,\Pi_{C\cap S}H\rangle=\langle\Pi_{C\cap S}U,H\rangle=\langle U,H\rangle.
+\]
+Put $H_0=V$ and $H_j=\Pi_{S_j}H_{j-1}$, so that $\operatorname{supp}H_j\subset B^{+j}$. For $j=m,\dots,1$ the set
+$B^{+(j-1)}$ misses $A$, because $j-1<m$. Hence $\langle U,H_j\rangle=\langle U,H_{j-1}\rangle$ for each $j$, and
+$\langle U,WV\rangle=\langle U,H_m\rangle=\langle U,V\rangle$.
+\end{proof}
+
+\begin{lemma}[Detectability]\label{lem:DL}
+For $f\perp1$, $\|\mathrm{DL}\,f\|_2^2\le(1+\gamma/36)^{-1}\|f\|_2^2$. Consequently $\mathcal Q$ is self-adjoint, preserves
+$1^\perp$, and its spectrum on $1^\perp$ lies in $[0,1-d]$ with $d=\gamma/(36+\gamma)$.
+\end{lemma}
+
+This is the classical form of the detectability lemma of Aharonov, Arad, Landau and Vazirani~\cite{AALV}. We include a short
+self-contained proof in the spirit of Anshu, Arad and Vidick~\cite{AAV}.
+
+\begin{proof}
+List the sites as $x_1,\dots,x_n$, all even sites before all odd ones. Put $f_0=f$, $f_j=E_{x_j}f_{j-1}$ and
+$d_j=\|f_j-f_{j-1}\|_2$, so that $f_n=\mathrm{DL}\,f$. Each step is an orthogonal projection, so
+$\|f_{j-1}\|^2=\|f_j\|^2+d_j^2$ and $\sum_jd_j^2=\|f\|^2-\|f_n\|^2$. Fix $i$. Then $(I-E_{x_i})f_i=0$. For $j>i$, if
+$E_{x_j}$ commutes with $E_{x_i}$, then $\|(I-E_{x_i})f_j\|=\|E_{x_j}(I-E_{x_i})f_{j-1}\|\le\|(I-E_{x_i})f_{j-1}\|$.
+Otherwise $\|(I-E_{x_i})f_j\|\le\|(I-E_{x_i})f_{j-1}\|+d_j$. A non-commuting pair with $j>i$ has $x_j$ adjacent to $x_i$,
+and $x_i$ has at most $6$ neighbours. So, by Cauchy--Schwarz,
+\[
+\|(I-E_{x_i})f_n\|^2\le\Big(\sum_{j>i,\;x_j\sim x_i}d_j\Big)^2\le6\sum_{j>i,\;x_j\sim x_i}d_j^2 .
+\]
+Each $j$ is adjacent to at most $6$ sites $x_i$. Summing over $i$ gives
+$\mathcal E(f_n,f_n)\le36\sum_jd_j^2=36(\|f\|^2-\|f_n\|^2)$. Each $E_x$ preserves means, so $f_n\perp1$ and
+$\gamma\|f_n\|^2\le\mathcal E(f_n,f_n)$. Rearranging gives the bound. Finally
+$\langle f,\mathcal Qf\rangle=\|\mathrm{DL}\,f\|^2\le(1-d)\|f\|^2$ on $1^\perp$, $\mathcal Q\ge0$ is self-adjoint, and
+$\mathcal Q1=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Since $\gamma\le1$, it suffices to treat $R\ge R_0$ with $\delta R_0\ge4$. Take $\delta,m,A,B,U,V$ from
+Lemma~\ref{lem:corrpair} and put $k=\lfloor m/2\rfloor\ge1$. For $0\le j\le k$, $\mathcal Q^j$ is a product of
+$3j\le3m/2<2m+1$ layers, so Lemma~\ref{lem:lightcone} gives $\langle U,\mathcal Q^jV\rangle=\E[UV]$. Let
+\[
+q(\lambda)=\frac{T_k\big(2\lambda/(1-d)-1\big)}{T_k\big((1+d)/(1-d)\big)},
+\]
+where $T_k$ is the Chebyshev polynomial of degree $k$. Then $q(1)=1$, so writing $q(\lambda)=\sum_{j\le k}a_j\lambda^j$
+we have $\sum_ja_j=1$ and $\langle U,q(\mathcal Q)V\rangle=\E[UV]$. On $[0,1-d]$ the numerator is at most $1$ in
+absolute value. Since $\operatorname{arcosh}\frac{1+d}{1-d}=2\operatorname{artanh}\sqrt d\ge2\sqrt d$, the denominator is
+at least $\frac12e^{2k\sqrt d}$. As $U,V\perp1$, Lemma~\ref{lem:DL} and the spectral theorem give
+\[
+c_0\le\operatorname{Corr}(U,V)=\frac{\langle U,q(\mathcal Q)V\rangle}{\|U\|\,\|V\|}\le2e^{-2k\sqrt d}.
+\]
+Hence $d\le\log^2(2/c_0)/(4k^2)$. Since $\gamma\le1$, $d\ge\gamma/37$, and $k\ge\delta R/4$. So
+$\gamma\le37\log^2(2/c_0)/(4k^2)\le C/R^2$.
+\end{proof}
+
+\begin{remark}
+(a) Lemmas~\ref{lem:lightcone} and~\ref{lem:DL} hold for every boundary condition and field. So the argument applies to
+any boundary condition for which the \emph{centred} block sums $U-\E U$, $V-\E V$ at scale $R$ have correlation bounded
+below; for boundary conditions without spin-flip symmetry the centring is needed.
+
+(b) Using a single block sum as a test function gives less. With $U,V$ from Lemma~\ref{lem:corrpair},
+$\mathcal E(U,U)=\sum_{x\in A}\|(I-E_x)\sigma_x\|_2^2\le m^3$, while the proof of that lemma gives
+$\Var(U)\ge\operatorname{Cov}(U,V)^2/\Var(V)\ge(c_1/2)^2m^6A_m$. Since $A_m\ge cA_R$ by (G3) and $m\ge\delta R/2$, this gives
+$\gap\le C/(m^3A_m)\le C/(R^3A_R)$. By (G3) with $r=1$, $L=R$, the quantity $1/(R^3A_R)$ lies between $cR^{-(3-p_-)}$ and
+$CR^{-(3-p_+)}$, and both exponents lie in $(3/2,2)$, so this is weaker than Theorem~\ref{thm:lower}. If
+$A_R=R^{-2\Delta+o(1)}$, it reads $R^{-(3-2\Delta)+o(1)}$.
+\end{remark}
+\subsection{Periodic boxes}\label{sec:lower-torus}
+
+\begin{corollary}\label{cor:lower-torus}
+At zero field and uniform critical coupling, the rate-one-per-site
+heat-bath dynamics on $\mathbb T_L$ satisfies
+$\gap(\mathbb T_L)\le C/L^2$ for every integer $L\ge1$.
+\end{corollary}
+
+\begin{proof}
+For large $L$, embed $Q_R$ with $R=\lfloor L/5\rfloor$ in the torus.
+Use $m,A,B,U,V$ from Lemma~\ref{lem:corrpair}. Write $\mu_0$ for the
+free law on $Q_R$ and $\mu_T$ for the periodic law. Both block sums
+are centred under either law. Adding the exterior vertices and bonds
+gives $\mu_T[UV]\ge\mu_0[UV]$ by the Griffiths inequalities.
+Indeed, start with the other vertices isolated. The derivative of a
+pair expectation in any bond strength is the covariance of two spin
+products. For independent copies $\sigma,\tau$ and products $f,g$,
+twice this covariance is the expectation of
+$(f(\sigma)-f(\tau))(g(\sigma)-g(\tau))$. Given $\eta_i=\sigma_i\tau_i$,
+this integrand equals $(1-f(\eta))(1-g(\eta))f(\sigma)g(\sigma)$.
+The conditional spin law has zero field and ferromagnetic bonds
+$J_{ij}(1+\eta_i\eta_j)$. Its spin products have nonnegative means
+by expanding each bond exponential into its hyperbolic cosine and
+spin product times its hyperbolic sine, then summing over spins.
+
+Let $S=Q_R\setminus Q_{R-1}$. Given the spins on $S$, the two laws
+agree on the interior, since all bonds leaving the chart meet $S$.
+In the free chart each of $A,B$ has diameter at most $\sqrt{3}\,m$
+and lies in $Q_{R/2}$, at distance at least $R/2\ge m$ from $S$.
+Apply Theorem~\ref{thm:huang} to $A,S$ with $\ell=m$, $C_1=2$ and
+$c_1=1$. It gives $\mu_0[U^2\mid\sigma_S]\le e^K\mu_0[U^2]$ for
+every shell assignment, with $K=K(1,2)$. Averaging over the periodic
+shell law gives $\mu_T[U^2]\le e^K\mu_0[U^2]$. The same argument
+applies to $V$, whence $\operatorname{Corr}_{\mu_T}(U,V)\ge e^{-K}c_0$.
+
+A greedy colouring uses at most seven colours, including for odd $L$.
+Take $\mathrm{DL}$ to be the product of these layers in a fixed order
+on $L^2(\mu_T)$. The support argument of Lemma~\ref{lem:lightcone}
+uses only the nearest-neighbour Markov property and independence of
+the colour classes as vertex sets. In the proof of Lemma~\ref{lem:DL}
+each site still has at most six noncommuting neighbours in the list.
+Thus both estimates apply, with $d=\gamma/(36+\gamma)$ and
+$\gamma=\gap(\mathbb T_L)$.
+The graph distance of $A,B$ is still at least $2m+1$, since their
+first-coordinate differences are at most $4m-1<L/2$. With
+$k=\lfloor m/8\rfloor$, each power $(\mathrm{DL}^*\mathrm{DL})^j$
+for $0\le j\le k$ has at most $14j<2m+1$ layers. Lemma~\ref{lem:lightcone}
+and the same Chebyshev polynomial as in Theorem~\ref{thm:lower}
+therefore give $e^{-K}c_0\le 2\exp(-2k\sqrt d)$. Since $k\asymp L$
+and $\gamma\le1$ by the single-spin test, the claim follows.
+Indeed, at every $L$ a single spin has variance one by symmetry
+and Dirichlet form at most one. Increasing $C$ thus covers bounded
+$L$, including $L=1,2$ whether loops and parallel bonds are kept
+or suppressed.
+\end{proof}
+\section{Upper bounds on the ordered side}\label{sec:heated}
+
+Write $G_\beta(z)$ for the zero-field infinite-volume free two-point
+function of the homogeneous cubic ferromagnet, and put
+\[
+ a_j=j^{-3}\sum_{|z|_\infty\le j} G_{\bc}(z),\qquad
+ N(t)=\min\{j\ge1:\ \max_{|z|_\infty=j}
+       (G_{\bc+t}(z)-G_{\bc}(z))\ge \delta_0 a_j\}.
+\]
+Here $\delta_0>0$ is a sufficiently small fixed tolerance. This is the
+first excess scale of \cite[Definition~2.2, p.~4]{GoelOrd}. It measures the
+onset of a detectable increase in the two-point function.
+We use $\nu=1/(3-E)$, where $E$ is the least positive even scaling
+dimension in the critical theory, in the notation of \cite{GoelOrd};
+this is the correlation-length exponent of the disordered phase, and the
+ordered-side exponent is not needed. Theorem~\ref{thm:heated}, including
+the scale claim $N(t)=t^{-\nu+o(1)}$, rests on \cite{GoelOrd}: its
+Theorem~2.5(iv), Corollary~2.3, Proposition~2.10 and Theorem~1.1(i).
+
+\begin{theorem}[Near-critical upper bound]\label{thm:heated}
+There are $C<\infty$ and $t_0>0$ such that for $0<t<t_0$ and
+$0\le J_{xy}\le\bc+t$, all bounds of Theorem~\ref{thm:main} on
+the inverse gap, inverse modified logarithmic Sobolev constant and
+mixing time hold with upper bound
+\[
+ C(2+L)^C \exp\!\left[C\big(L/N(t)\big)^2\right].
+\]
+The same bound holds for the entropy factorization constant.
+Here $N(t)=t^{-\nu+o(1)}$ as $t\downarrow0$.
+\end{theorem}
+
+\begin{proof}
+Theorem~2.5(iv) of \cite[p.~6]{GoelOrd} supplies the following
+finite-volume estimate for $\beta=\bc+t$. For any lattice subgraph
+with all couplings in $[0,\beta]$, arbitrary fields of finite support
+and further pins, the absolute log density of the joint law of spins
+on disjoint sets $P,S$ relative to the product of its marginals is
+bounded by a constant if
+\[
+ \operatorname{diam}_\infty P\le s,\quad
+ \operatorname{dist}_\infty(P,S)\ge s,\quad
+ 1\le s\le c_*N(t).
+\]
+Here $c_*>0$ is fixed. The estimate applies after any additional
+conditioning at sites outside $P,S$.
+
+Use the two remainders $U,W$ of the entropy proof at longest side
+$\ell\ge200$. Let $F$ consist of the free sites in the two end
+layers of $U$ along the cut direction. Every edge in the current
+rectangle from $U$ to its complement starts in $F$. Thus given
+$\sigma_F$, the spins on $U\setminus F$ are independent of $\sigma_W$.
+In particular the joint-to-product density for $U,W$ is exactly the
+one for $F,W$ evaluated at the restricted assignment.
+
+Take $a=\lfloor\min(\ell,c_*N(t))/100\rfloor$, decreasing $t_0$ so
+that $c_*N(t)\ge200$. Partition each end layer into squares of
+side at most $a$, intersected with $F$. There are at most
+$C(1+(\ell/N(t))^2)$ patches. For each nonempty patch, with all
+earlier patches fixed, apply the preceding estimate at $s=a$
+to the patch and the shell at radius $3a$ about a site in the
+patch. This free chart misses $W$, lifts to the lattice in periodic
+geometry, and permits comparison for any two shell assignments,
+exactly as in Lemma~\ref{lem:ent-density}. The chain rule gives
+log cost at most $C(1+(\ell/N(t))^2)$ for the full pair of
+remainders. The square of the scale ratio comes from covering only
+the two end layers.
+
+Apply \eqref{eq:ent-two} with this cost at each generation.
+Along a branch the sum of $\ell^2$ is at most $C L^2$, since the
+maximum side decreases by a factor at most $4/5$ every three
+cuts. Summing the constant costs takes $O(\log(2+L))$. The terminal
+product comparison and the bound after all clocks have rung still
+hold with $\bc+t_0$ in place of $\bc$. This proves the finite-volume
+claim.
+
+For the scale assertion, \cite[Proposition~2.10, p.~9]{GoelOrd} gives
+$N(t)\ge t^{-\nu+\epsilon}$ for every fixed $\epsilon>0$ and
+sufficiently small $t$. Indeed one may first take a smaller tolerance
+depending on $\epsilon$, since increasing the tolerance only increases
+the first excess scale. Conversely, by \cite[Theorem~1.1(i),
+Corollary~2.3 and (1.4)]{GoelOrd},
+\[
+ t^{2\nu\Delta+o(1)}=m_+(\bc+t)^2\le C a_{N(t)}
+ = N(t)^{-2\Delta+o(1)}
+\]
+with $\Delta>0$ the spin dimension. Taking logarithms proves
+$\log N(t)/\log(1/t)\to\nu$.
+\end{proof}
+
+In particular, the time bound is polynomial whenever
+$L/N(t)=O(\sqrt{\log(2+L)})$, including throughout
+$0<t\le L^{-1/\nu-\epsilon}$ for any fixed $\epsilon>0$ and large $L$.
+Along $t=L^{-a}$ with $0<a<1/\nu$, the logarithm of the upper bound
+is at most $L^{2-2a\nu+o(1)}$. The exponent statement alone does
+not put the marginal scale $t=L^{-1/\nu}$ in the polynomial regime.
+No comparison up to constants of $N(t)$ with the ordered-phase
+exponential correlation length is used.
+\section{Further results}\label{sec:further}
+
+\subsection{Swendsen--Wang dynamics at the critical point}
+Guo and Jerrum \cite{GJ} proved that the Swendsen--Wang dynamics of the zero-field ferromagnetic Ising model mixes in polynomial
+time on every finite graph and at every temperature. Theorem~\ref{thm:main} gives a short alternative proof at $0\le\beta\le\bc$
+on the cubic lattice, through Ullrich's comparison; we record it for completeness. Let $G$ be either the free box $\Lambda_L=\{1,\dots,L\}^3$ with its nearest-neighbour edges or the torus $\mathbb T_L$,
+so that every vertex has degree at most $\Delta=6$ and $N=L^3$. Let $P_{\mathrm{SW}}$ be the Swendsen--Wang chain for the
+Ising model ($q=2$) at inverse temperature $0\le\beta\le\bc$ in zero field on $G$, and $P_{\mathrm{HB}}$ the discrete-time
+heat-bath chain that updates one uniformly chosen site per step; its spectral gap is $\lambda(P_{\mathrm{HB}})=\gap/N$,
+where $\gap$ is the continuous-time gap of Theorem~\ref{thm:main}. (Ullrich's comparison is stated for simple graphs; for
+$L=2$, where $\mathbb T_2$ has parallel edges, the bound below holds after enlarging $C$, because the state space is finite and
+$\beta$ ranges over a compact interval.)
+
+\begin{remark}[Swendsen--Wang, after \cite{GJ}]\label{rem:sw}
+There is $C<\infty$ such that $\lambda(P_{\mathrm{SW}})\ge L^{-C}$ for all $L\ge2$ and all $0\le\beta\le\bc$, on both $\Lambda_L$
+(free boundary) and $\mathbb T_L$. Consequently the Swendsen--Wang chain mixes in at most $L^{C'}$ steps from any initial state.
+\end{remark}
+
+\begin{proof}
+On a graph of maximum degree $\Delta$, Ullrich \cite[Theorem~1]{Ullrich} gives
+$\lambda(P_{\mathrm{SW}})\ge c_{\mathrm{SW}}\,\lambda(P_{\mathrm{HB}})$ with
+$c_{\mathrm{SW}}=\frac{1}{2q^{2}}\,(q\,e^{2\beta_{\mathrm P}})^{-4\Delta}$, where Ullrich's Potts weight is
+$e^{\beta_{\mathrm P}\mathbf 1\{\sigma_u=\sigma_v\}}$; the Ising model at inverse temperature $\beta$ in our normalisation is the
+$q=2$ Potts model at $\beta_{\mathrm P}=2\beta$. For $q=2$, $\Delta=6$ and $\beta\le\bc$ the constant is at least
+$\frac18(2e^{4\bc})^{-24}>0$. With $N=L^3$ and Theorem~\ref{thm:main}(1) (applied with free boundary condition, resp.\ on
+$\mathbb T_L$), $\lambda(P_{\mathrm{SW}})\ge \frac18(2e^{4\bc})^{-24}L^{-3}L^{-C}$.
+For the mixing time, write $P_{\mathrm{SW}}=TT^{*}$, where, in the Edwards--Sokal coupling of spins and bonds, $T^{*}$ maps a
+function of the spins to its conditional expectation given the bonds and $T$ maps a function of the bonds to its conditional
+expectation given the spins. Hence $P_{\mathrm{SW}}$ is self-adjoint and positive semidefinite, its spectrum lies in $[0,1]$, and
+the standard bound $\tmix(\varepsilon)\le\lambda(P_{\mathrm{SW}})^{-1}\big(\tfrac12\log(1/\pi_{\min})+\log(1/\varepsilon)\big)$
+applies. At zero field and $0\le\beta\le\bc$, $\log(1/\pi_{\min})\le L^{3}\log2+6\bc L^{3}=O(L^{3})$.
+\end{proof}
+
+\subsection{Infinite-volume dynamics}\label{sec:infinite}
+
+Let $\mu$ be the unique infinite-volume critical Gibbs measure on $\Z^3$
+at zero field \cite[Theorem~1.2 and Corollary~1.5]{ADS}. Write $P_t$
+for the rate-one-per-site heat-bath semigroup and $\sigma(t)$ for its
+spin configuration. Choose $\eta>0$ so that the entropy factorization
+constant in \eqref{eq:ent-factor} on $Q_r$ is at most $Cr^\eta$ for
+$r\ge2$, uniformly in the boundary condition. Use $p_-$ from
+\cite[p.~54, (7.12)]{Huang} and set $b=p_-/(2\eta)$.
+
+\begin{corollary}\label{cor:infinite}
+For every finite $S\subset\Z^3$ and $t\ge2$,
+\[
+ \sup_\xi \left\|\operatorname{Law}_\xi(\sigma_S(t))-\mu_S\right\|_{\mathrm{TV}}
+ \le C |S|\left(\frac{\log t}{t}\right)^b ,
+\]
+where $\xi$ ranges over all initial configurations and $\mu_S$ is the
+marginal on $S$. For any bounded real function $f$ of the spins on $S$,
+\[
+ 0\le \operatorname{Cov}_\mu(f,P_t f)
+ \le C\|f\|_\infty^2 |S|^2\left(\frac{\log t}{t}\right)^{2b}.
+\]
+\end{corollary}
+
+This recovers and extends the polynomial spin-autocorrelation conclusion
+of \cite[Theorem~1.1]{Hu} for heat-bath dynamics in dimension three.
+We give a direct argument.
+
+\begin{proof}
+Use the usual graphical construction of the infinite-volume process
+(see \cite[Chapter~I]{Liggett} for the general theory). At each ring
+of independent rate-one Poisson clocks, set the spin to plus if a
+fresh uniform mark in $[0,1]$ is below its conditional plus probability,
+and to minus otherwise. To determine a spin at time $t$ one follows
+rings backwards to the neighbouring spins needed at each update.
+The probability of a dependency path of $j$ successive rings is at
+most $(6t)^j/j!$, by summing the expected counts of strictly ordered
+ring times over at most $6^j$ paths. This tends to zero, so a finite
+observation uses almost surely only finitely many updates. In particular
+the process is the local limit of dynamics updating in growing cubes
+with the exterior frozen at its initial values. Each such dynamics is
+reversible for $\mu$ by conditioning on the exterior. Passing to the
+limit for bounded local tests gives stationarity and reversibility.
+
+Run processes from $\xi$ and from an independent sample of $\mu$
+with common clocks and marks. At each $x$, compare both processes
+inside $x+Q_r$ with the two chains having respectively all-plus
+and all-minus starts and corresponding fixed exterior spins.
+The conditional plus probability is increasing in each neighbour,
+so the two finite chains bound both processes pointwise. Thus the
+chance of disagreement at $x$ is at most half the difference of the
+extremal means there.
+
+By the worst-start estimate in Section~\ref{sec:tmix}, each extremal
+chain is within $r^{-2}$ in total variation of its own equilibrium
+once $t\ge C_0r^\eta\log r$, since the volume is $(2r+1)^3$.
+The two equilibrium means are opposite by spin reversal. The plus
+mean equals $p_{r+1}$ in \cite[p.~83, Theorem~14.4, (14.9)]{Huang}, where
+$\partial Q_s$ is the layer $|x|_\infty=s$: fixing the exterior of $Q_r$ to
+plus has the same effect as fixing $\partial Q_{r+1}$ to plus. Hence it is at
+most $C\sqrt{A_{r+1}}\le C\sqrt{A_r}$, since $A_{r+1}\asymp A_r$ by (7.12). With the critical averages
+$A_s$ of Section~\ref{sec:lower}, the disagreement probability is
+therefore at most
+\[
+ C\sqrt{A_r}+2r^{-2}\le C' r^{-p_-/2}
+\]
+by \cite[p.~54, (7.12)]{Huang} at inner radius one.
+
+For all large $t$ take $r=\lfloor c(t/\log t)^{1/\eta}\rfloor$
+with $c>0$ sufficiently small that $C_0 r^\eta\log r\le t$.
+A union bound for the same two infinite processes over $x\in S$
+proves the first assertion. Finally, by reversibility,
+\[
+ \operatorname{Cov}_\mu(f,P_t f)
+ =\|P_{t/2} f-\mu[f]\|_{L^2(\mu)}^2 .
+\]
+The first bound controls the norm before squaring by
+$2\|f\|_\infty$ times the uniform marginal distance at $t/2$.
+Enlarging the constants covers bounded $t\ge2$ in both estimates.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every claim in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{99}
+\bibitem{LS} E.~Lubetzky and A.~Sly, Critical Ising on the square lattice mixes in polynomial time,
+  Comm.\ Math.\ Phys.\ 313 (2012), 815--836; arXiv:1001.1613.
+\bibitem{BD} R.~Bauerschmidt and B.~Dagallier, Log-Sobolev inequality for near critical Ising models,
+  Comm.\ Pure Appl.\ Math.\ 77 (2024), 2568--2576; arXiv:2202.02301.
+\bibitem{AALV} D.~Aharonov, I.~Arad, Z.~Landau and U.~Vazirani, The detectability lemma and quantum gap amplification,
+  STOC 2009; arXiv:0811.3412.
+\bibitem{AAV} A.~Anshu, I.~Arad and T.~Vidick, Simple proof of the detectability lemma and spectral gap amplification,
+  Phys.\ Rev.\ B 93 (2016), 205142; arXiv:1602.01210.
+\bibitem{GH} D.~Gosset and Y.~Huang, Correlation length versus gap in frustration-free systems, Phys.\ Rev.\ Lett.\ 116 (2016),
+  097202; arXiv:1509.06360.
+\bibitem{MSW} R.~Masaoka, T.~Soejima and H.~Watanabe, Rigorous lower bound of the dynamical critical exponent of the Ising model,
+  J.\ Stat.\ Phys.\ 192 (2025), no.~6, Paper No.~76; arXiv:2502.09908.
+\bibitem{Cesi} F.~Cesi, Quasi-factorization of the entropy and logarithmic Sobolev inequalities for Gibbs random fields,
+  Probab.\ Theory Related Fields 120 (2001), 569--584.
+\bibitem{DPP} P.~Dai Pra, A.~M.~Paganoni and G.~Posta, Entropy inequalities for unbounded spin systems, Ann.\ Probab.\ 30
+  (2002), 1959--1976.
+\bibitem{CMT} P.~Caputo, G.~Menz and P.~Tetali, Approximate tensorization of entropy at high temperature, Ann.\ Fac.\ Sci.\
+  Toulouse Math.\ (6) 24 (2015), 691--716.
+\bibitem{Martinelli} F.~Martinelli, Lectures on Glauber dynamics for discrete spin models, in: Lectures on Probability Theory
+  and Statistics (Saint-Flour, 1997), Lecture Notes in Math.\ 1717, Springer, 1999, 93--191.
+\bibitem{MO} F.~Martinelli and E.~Olivieri, Approach to equilibrium of Glauber dynamics in the one phase region.~I. The
+  attractive case, Comm.\ Math.\ Phys.\ 161 (1994), 447--486.
+\bibitem{DSVW} M.~Dyer, A.~Sinclair, E.~Vigoda and D.~Weitz, Mixing in time and space for lattice spin systems: a combinatorial
+  view, Random Structures Algorithms 24 (2004), 461--479.
+\bibitem{Hu} H.~Hu, Polynomial rate of relaxation for the Glauber dynamics of infinite-volume critical Ising model,
+  Electron.\ Commun.\ Probab.\ 30 (2025), 1--12; arXiv:2410.23974.
+\bibitem{ADS} M.~Aizenman, H.~Duminil-Copin and V.~Sidoravicius, Random currents and continuity of Ising model's spontaneous
+  magnetization, Comm.\ Math.\ Phys.\ 334 (2015), 719--742; arXiv:1311.1937.
+\bibitem{Liggett} T.~M.~Liggett, Interacting Particle Systems, Grundlehren der mathematischen Wissenschaften 276, Springer,
+  New York, 1985.
+\bibitem{GJ} H.~Guo and M.~Jerrum, Random cluster dynamics for the Ising model is rapidly mixing, Ann.\ Appl.\ Probab.\ 28
+  (2018), 1292--1313; arXiv:1605.00139.
+\bibitem{Ullrich} M.~Ullrich, Comparison of Swendsen--Wang and heat-bath dynamics, Random Structures Algorithms 42 (2013),
+  520--535; arXiv:1105.3665.
+\bibitem{GoelOrd} D.~Goel, The spontaneous magnetization of the 3D Ising model vanishes with exponent $\Delta/(3-E)$,
+  preprint (2026), \href{https://doi.org/10.5281/zenodo.25367927}{doi:10.5281/zenodo.25367927}
+\bibitem{Huang} T.~C.~Huang, Construction of the three-dimensional Ising conformal field theory, hexagon:2612.02399v1 (2026).
+\end{thebibliography}
+\end{document}
