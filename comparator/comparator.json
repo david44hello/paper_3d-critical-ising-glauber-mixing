@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "CriticalGlauber",
+  "definition_names": [],
+  "theorem_names": [
+    "CriticalGlauber.lem_3_1_condExp",
+    "CriticalGlauber.lem_3_1_maxCorr",
+    "CriticalGlauber.lem_3_2",
+    "CriticalGlauber.lem_3_3",
+    "CriticalGlauber.lem_3_4",
+    "CriticalGlauber.thm_1_1_1_poincare",
+    "CriticalGlauber.thm_1_1_1",
+    "CriticalGlauber.thm_1_1_2",
+    "CriticalGlauber.prop_2_2",
+    "CriticalGlauber.thm_1_1_3",
+    "CriticalGlauber.heatBathSemigroup_summable",
+    "CriticalGlauber.dirichletPair_self",
+    "CriticalGlauber.huangDecoupling_zero"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

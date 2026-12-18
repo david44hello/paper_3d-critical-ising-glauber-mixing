@@ -54,11 +54,13 @@ $C/L^{2}$ on free cubes of odd side $L$ and on periodic boxes of side $L$, so th
 $cL^{2}$ and $L^{C}$; and, building on the author's recent work on the ordered phase, that on the ordered side
 $\beta=\beta_c+t$ the upper bounds persist with an extra factor $\exp[C(L/N(t))^{2}]$, where $N(t)=t^{-\nu+o(1)}$ and
 $\nu$ is the correlation-length exponent of the disordered phase. Finally, in zero field, the infinite-volume critical
-dynamics on $\Z^3$ relaxes polynomially fast from every initial configuration.
+dynamics on $\Z^3$ relaxes polynomially fast from every initial configuration. Selected results of this paper are formalized in Lean.\footnotemark[2]
 \end{abstract}
 \footnotetext[1]{\raggedright Public chronology (all times UTC).\\
-2026-12-18, 09:00 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25374729}{doi:10.5281/zenodo.25374729} (latest version at \href{https://doi.org/10.5281/zenodo.25374728}{doi:10.5281/zenodo.25374728}); GitHub (tag v1): \url{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing}}
-\setcounter{footnote}{1}
+2026-12-18, 09:00 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25374729}{doi:10.5281/zenodo.25374729} (latest version at \href{https://doi.org/10.5281/zenodo.25374728}{doi:10.5281/zenodo.25374728}); GitHub (tag v1): \url{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing}\\
+2026-12-18, 09:50 UTC --- v2 (this version; Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25376340}{doi:10.5281/zenodo.25376340} (GitHub tag v2 adds the Lean 4 formalization; scope and Lean source in footnote~2).}
+\footnotetext[2]{\raggedright Core results of this paper are formalized in Lean 4 with zero custom axioms, checked with lake comparator using nanoda 0.4.32; Lean source: \url{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/tree/v2/lean} (Details: Theorem 1.1(1)--(3) and Proposition 2.2 for every nonempty $\Lambda$ contained in a box, from Lean's three standard axioms and Huang's Corollary 14.7 (Theorem 1.2), taken as a hypothesis; Lemmas 3.1--3.4 from Lean's three standard axioms. Not formalized: periodic boxes, Theorem 4.1, Corollary 4.6, Theorem 5.1 and Corollary 6.2.)}
+\setcounter{footnote}{2}
 
 \section{Introduction and main results}\label{sec:intro}
 
@@ -879,7 +881,7 @@ Enlarging the constants covers bounded $t\ge2$ in both estimates.
 \end{proof}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
 
 \begin{thebibliography}{99}
 \bibitem{LS} E.~Lubetzky and A.~Sly, Critical Ising on the square lattice mixes in polynomial time,
