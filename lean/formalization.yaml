@@ -1,0 +1,273 @@
+version: v0.4
+project:
+  name: Conditional polynomial mixing of 3D Ising Glauber dynamics on finite box subsets
+  description: >-
+    The sole compared statement,
+    CriticalIsingMixing.critical_3d_ising_glauber_mixing, imports only Mathlib
+    with zero top-level custom definitions (using 26 explicit theorem-local let
+    bindings), zero custom interface structures, and zero custom axioms, and
+    its proof in RegistrySolution uses zero open proofs and only Lean's three
+    standard axioms (propext, Classical.choice, Quot.sound) by privately
+    importing CriticalGlauber.Proofs.Poincare, CriticalGlauber.Proofs.Entropy,
+    and CriticalGlauber.Proofs.Mixing. Formalizing the finite-subset
+    conclusions of Theorem 1.1(1)-(3) of the cited v2 preprint (v2 TeX lines
+    110-121), Lean proves three conditional dynamical bounds for any coupling
+    bound beta_c satisfying the explicit HuangDecoupling beta_c premise
+    (citing Huang, Corollary 14.7 and Section 14.4.1, hexagon:2612.02399v1,
+    restated as Theorem 1.2 in v2 TeX lines 123-135), preserving three separate
+    real existential exponents C (without positivity predicates, each chosen
+    before L and the system; a common larger exponent as printed in the paper
+    follows informally by monotonicity outside these signatures): (1) for every L >= 2, every nonempty
+    finite subset Lambda of a box of side L in Z^3, all nearest-neighbour
+    couplings 0 <= J <= beta_c, every field h, and every boundary assignment
+    eta, the heat-bath Glauber spectral gap satisfies L^(-C) <= spectralGap mu;
+    (2) for every L >= 2, every finite Lambda in a box of side L (allowing
+    empty Lambda), all 0 <= J <= beta_c, every h, every eta, and every strictly
+    positive test function f > 0, the modified logarithmic Sobolev inequality
+    Ent_mu(f) <= L^C E(f, log f) holds; and (3) for every L >= 2, every
+    nonempty finite Lambda in a box of side L, all 0 <= J <= beta_c, every h,
+    every eta, every time t >= L^C, every f valued in [0, 1], and every initial
+    configuration sigma, the continuous-time rate-one-per-site heat-bath
+    semigroup satisfies |(P_t f)(sigma) - mu[f]| <= 1/4. Criticality enters
+    solely through the explicit HuangDecoupling beta_c hypothesis; the library
+    also records satisfiability at beta_c = 0 (CriticalGlauber.huangDecoupling_zero),
+    which does not establish the hypothesis at criticality. Periodic boxes
+    (torus), Theorem 4.1, Corollary 4.6, Theorem 5.1, Remark 6.1, Corollary
+    6.2, and any proof of Huang's decoupling estimate remain outside this
+    comparison.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.PR, math-ph]
+  msc2020: [82C20, 60K35, 60J27, 82B27]
+sources:
+- title: Glauber Dynamics for the Critical 3D Ising Model Mixes in Polynomial Time
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25374728
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25374728
+  relationship: formalizes
+  note: >-
+    Zenodo concept DOI resolving to public v2 (Zenodo v2 record
+    https://zenodo.org/records/25376340, DOI 10.5281/zenodo.25376340; public
+    v2 commit 11542ea567a00a2b975fef7313869533c08b82ea), Section 1 Theorem
+    1.1(1)-(3) for finite subsets Lambda of boxes of side L >= 2 in Z^3 (v2
+    TeX lines 110-121), conditional on Theorem 1.2 (v2 TeX lines 123-135).
+    Periodic boxes, Theorem 4.1, Corollary 4.6, Theorem 5.1, Remark 6.1, and
+    Corollary 6.2 are outside this comparison.
+- title: Construction of the three-dimensional Ising conformal field theory
+  authors: [T. C. Huang]
+  id: hexagon:2612.02399v1
+  type: preprint
+  location: https://hexagonmath.org/2612.02399v1
+  relationship: other
+  note: >-
+    Preprint supplying the sole external hypothesis
+    HuangDecoupling (local let binding in
+    CriticalIsingMixing.critical_3d_ising_glauber_mixing, definitionally equal
+    to CriticalGlauber.HuangDecoupling, used by CriticalGlauber.thm_1_1_1,
+    CriticalGlauber.thm_1_1_2, and CriticalGlauber.thm_1_1_3). Exact
+    specialization: final constant-ratio assertion of Corollary 14.7 together
+    with Section 14.4.1 (printed pp. 84 and 86, PDF pp. 87 and 89; restated as
+    Theorem 1.2 in v2 TeX lines 123-135), with arbitrary real fields of finite
+    support on finite subgraphs of Z^3, external spins acting as pins away from
+    the two observed regions B and D, weakened bonds 0 <= J <= beta_c, positive
+    joint-probability assignments b and e, l^infinity diameter of B at most
+    C_1 * l, and l^infinity separation dist(B, D) >= c_1 * l for l >= 1
+    (implying B and D are disjoint), bounding
+    |log(mu_{BD}(b, e) / (mu_B(b) * mu_D(e)))| <= K. Formalized as an explicit
+    hypothesis for any coupling bound beta_c; no Lean proof of Huang's estimate
+    is included. CriticalGlauber.huangDecoupling_zero verifies satisfiability
+    at beta_c = 0 only and does not establish the hypothesis at criticality.
+- title: Critical Ising on the square lattice mixes in polynomial time
+  authors: [Eyal Lubetzky, Allan Sly]
+  id: arXiv:1001.1613
+  type: paper
+  location: https://arxiv.org/abs/1001.1613
+  relationship: background
+  note: >-
+    Proves polynomial mixing for critical 2D Ising Glauber dynamics and poses
+    the higher-dimensional upper-bound problem on the inverse spectral gap at
+    criticality in dimensions d >= 3.
+- title: Log-Sobolev inequality for near critical Ising models
+  authors: [Roland Bauerschmidt, Benoit Dagallier]
+  id: arXiv:2202.02301
+  type: paper
+  location: https://arxiv.org/abs/2202.02301
+  relationship: background
+  note: >-
+    Proves polynomial log-Sobolev and mixing bounds at criticality in
+    dimensions d >= 5 on boxes with free or fixed +- boundary conditions.
+- title: Approximate tensorization of entropy at high temperature
+  authors: [Pietro Caputo, Georg Menz, Prasad Tetali]
+  id: arXiv:1405.0608
+  type: paper
+  location: https://arxiv.org/abs/1405.0608
+  relationship: background
+  note: >-
+    Develops approximate tensorization of entropy for spin systems underlying
+    the multiscale entropy recursion.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: Conditional polynomial mixing of 3D Ising Glauber dynamics on finite box subsets
+  abstract: >-
+    Given Huang's decoupling estimate HuangDecoupling beta_c (Corollary 14.7
+    and Section 14.4.1 of hexagon:2612.02399v1, restated as Theorem 1.2) as an
+    explicit hypothesis, Lean proves the finite-subset conclusions of Theorem
+    1.1(1)-(3) for heat-bath Glauber dynamics of the nearest-neighbour
+    ferromagnetic Ising model on finite subsets Lambda of boxes of side L >= 2
+    in Z^3, uniformly over couplings 0 <= J <= beta_c, arbitrary fields h, and
+    arbitrary boundary assignments eta, with three separate existential
+    exponents C: (1) spectral gap >= L^(-C) for nonempty Lambda; (2) modified
+    log-Sobolev inequality Ent_mu(f) <= L^C E(f, log f) for f > 0 (allowing
+    empty Lambda); and (3) worst-start continuous-time total-variation mixing
+    |(P_t f)(sigma) - mu[f]| <= 1/4 for nonempty Lambda, all t >= L^C, all
+    0 <= f <= 1, and all starting states sigma, using only Mathlib definitions
+    and Lean's three standard axioms.
+status:
+  completeness: partial
+  scope: >-
+    CriticalIsingMixing.critical_3d_ising_glauber_mixing alone is compared.
+    RegistryChallenge imports only Mathlib, introduces zero top-level custom
+    definitions (using 26 explicit theorem-local let bindings) and zero custom
+    interface structures, and contains one intentional comparison placeholder.
+    RegistrySolution uses the same six public Mathlib imports and privately
+    imports only CriticalGlauber.Proofs.Poincare,
+    CriticalGlauber.Proofs.Entropy, and CriticalGlauber.Proofs.Mixing, with
+    zero open proofs, zero warnings in RegistrySolution, and zero custom
+    axioms (the unchanged public v2 library retains two unused-variable linter
+    warnings in CriticalGlauber/Proofs/Doeblin.lean and
+    CriticalGlauber/Proofs/TwoBlock.lean). Other declarations of
+    CriticalGlauber retained unchanged from public v2 (including Proposition
+    2.2, Lemmas 3.1-3.4, and huangDecoupling_zero) remain outside this
+    comparison; periodic boxes, Theorem 4.1, Corollary 4.6, Theorem 5.1,
+    Remark 6.1, Corollary 6.2, and any proof of Huang's decoupling estimate are
+    not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction, Anthropic Claude coordinated, wrote
+      definitions and statements, and contributed supporting proofs; OpenAI
+      Codex wrote the main conditional proofs and a separate OpenAI Codex
+      session verified the original CriticalGlauber release retained unchanged
+      in public v2, with independent read-only final reading and public v2
+      release checking on Google Gemini. A separate Google Gemini session
+      authored the standalone Mathlib-only RegistryChallenge statement and
+      RegistrySolution wrapper. Separate OpenAI Codex sessions handled
+      packaging operations and independent verification of the packaged
+      statement, scope, cold build, replay, export checkers, Comparator runs,
+      and negative control; the independent read-only reader from the original
+      private release returned on OpenAI Codex solely in a read-only reader
+      capacity, with no proof-authoring or verifier role in any stage. No human
+      verification of the Lean proof is claimed.
+fidelity:
+  divergences: >-
+    Formalizes the finite-subset conclusions of Theorem 1.1(1)-(3) of public v2
+    (v2 TeX lines 110-121) conditional on HuangDecoupling beta_c (Theorem 1.2,
+    v2 TeX lines 123-135) with five documented details: (1) the three
+    conclusions carry three separate real existential exponents C without
+    positivity predicates (matching public v2 commit 11542ea5
+    comparator/Challenge.lean lines 126, 136, and 162, corresponding to this
+    release's lean/RegistryChallenge.lean lines 154-167), each chosen before L
+    and the system; the paper prints a single
+    common C, which follows informally by monotonicity for L >= 2 outside these
+    signatures; (2) the spectral
+    gap and worst-start mixing conclusions require nonempty Lambda, while the
+    modified log-Sobolev inequality allows empty Lambda (where both sides
+    vanish) and quantifies over strictly positive f > 0; (3) the Lean proofs
+    take alternative internal routes documented in WHAT_TO_READ.md (cutting
+    ceil(s/4) layers at every scale down to single sites for Theorem 1.1(1)
+    without invoking Lemma 3.4; pointwise marginal reweighting for entropy
+    factorization in Theorem 1.1(2); and single-site Huang bounds plus Poisson
+    clock averaging for Theorem 1.1(3)); (4) criticality enters solely through
+    the explicit HuangDecoupling beta_c hypothesis, which holds for any beta_c
+    satisfying the decoupling inequality (satisfiability at beta_c = 0 is
+    proved separately in CriticalGlauber.huangDecoupling_zero and does not
+    establish the critical-point hypothesis); (5) periodic boxes (torus),
+    Theorem 4.1, Corollary 4.6, Theorem 5.1, Remark 6.1, Corollary 6.2, and any
+    proof of Huang's decoupling estimate are not formalized, and Proposition
+    2.2 and Lemmas 3.1-3.4 remain outside this single comparison.
+review:
+  status: agent-reviewed
+  reviewers:
+  - OpenAI Codex
+  - Google Gemini
+  notes: >-
+    Separate independent OpenAI Codex sessions audited statement fidelity
+    against public v2 (Theorem 1.1(1)-(3) and Theorem 1.2, lines 110-135, plus
+    Huang Corollary 14.7 and Section 14.4.1) and passed independent cold
+    scripts/check.sh (15/15 frozen hashes, source scan, full build with only
+    the two documented inherited unused-variable warnings and one intentional
+    placeholder warning, and axiom audit of the 4 mapped declarations strictly
+    within [propext, Classical.choice, Quot.sound]), a separate independent
+    #print axioms run covering 14 declarations including those 4 (all strictly
+    within [propext, Classical.choice, Quot.sound]), native leanchecker replay of all 25 declaring modules
+    (with the empty import parent confirmed declaration-free), all seven
+    full-export checker runs (leanchecker
+    --from-export, leanchecker-paranoid --from-export, lean4lean, con-leche,
+    con-ron, bundled NanoDa, and standalone NanoDa 0.4.32 across 20,234
+    records, with both NanoDa runs reporting one axiom display diagnostic and
+    zero typechecker errors), sandboxed standard, paranoid (con-ron and
+    con-leche each accepting 19,921 target records), and standalone NanoDa
+    0.4.32 lake comparator runs, and a changed-definition negative control
+    (closed instead of half-open upper box endpoint in Challenge, compiled and
+    rejected for mismatched theorem). The original private CriticalGlauber
+    release retained unchanged in public v2 received independent cold
+    verification on OpenAI Codex and independent read-only final audit on
+    Google Gemini, and that same reader returned on OpenAI Codex solely for
+    read-only scope and statement confirmation with no proof-authoring or
+    verifier role in any stage.
+alignment:
+  namespace: CriticalIsingMixing
+  statements:
+  - source: >-
+      Theorem 1.1(1)-(3) on finite subsets Lambda of boxes of side L >= 2 in
+      Z^3, conditional on Theorem 1.2 (Huang, Corollary 14.7 and Section
+      14.4.1, hexagon:2612.02399v1; public v2 TeX lines 110-135): for every
+      beta_c satisfying HuangDecoupling beta_c, (1) spectral gap >= L^(-C) for
+      nonempty Lambda, 0 <= J <= beta_c, arbitrary field h, and arbitrary
+      boundary assignment eta; (2) modified log-Sobolev inequality Ent_mu(f) <=
+      L^C E(f, log f) for every finite Lambda (empty allowed), 0 <= J <= beta_c,
+      arbitrary h and eta, and strictly positive f > 0; (3) worst-start
+      continuous-time rate-one heat-bath mixing |(P_t f)(sigma) - mu[f]| <= 1/4
+      for nonempty Lambda, 0 <= J <= beta_c, arbitrary h and eta, all t >= L^C,
+      all 0 <= f <= 1, and all initial states sigma, with three separate real
+      existential exponents C (without positivity predicates).
+    lean: CriticalIsingMixing.critical_3d_ising_glauber_mixing
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Conditional theorem taking HuangDecoupling beta_c as an explicit
+      hypothesis (zero custom axioms; only propext, Classical.choice,
+      Quot.sound). Preserves separate real existential exponents C (without
+      positivity predicates) for parts (1), (2), and (3), matching
+      CriticalGlauber.thm_1_1_1, CriticalGlauber.thm_1_1_2, and
+      CriticalGlauber.thm_1_1_3. Excludes periodic boxes and all other sections
+      of the paper.
+acknowledgements: >-
+  Uses Mathlib v4.35.0; builds directly on the verified CriticalGlauber library
+  from public v2 (commit 11542ea567a00a2b975fef7313869533c08b82ea).

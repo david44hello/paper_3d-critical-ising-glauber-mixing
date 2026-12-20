@@ -1,122 +1,46 @@
-# What to read
+# Reading the conditional 3D Ising Glauber mixing theorem
 
-This folder proves in Lean 4 the polynomial bounds of the paper for heat-bath Glauber dynamics of the critical Ising
-model on `ℤ³`, on every set `Λ` contained in a box of side `L`: Theorem 1.1(1) (the spectral gap is at least `L^(-C)`
-when `Λ` is nonempty), Theorem 1.1(2) (the modified logarithmic Sobolev constant is at least `L^(-C)`), Theorem 1.1(3)
-(the mixing time from the worst initial state is at most `L^C` when `Λ` is nonempty) and Proposition 2.2 (entropy
-factorization), for every boundary condition, every field and all couplings in `[0, βc]`, given Huang's decoupling
-estimate (Theorem 1.2 of the paper); and Lemmas 3.1 to 3.4 with no additional external input. No theorem uses an axiom other than Lean's three standard axioms
-`propext`, `Classical.choice` and `Quot.sound`, and there are no custom axioms. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) maps
-the claims of the paper to their theorems, or says that a claim is not formalized; its column `paper_lines` gives line
-numbers in the TeX source of the paper.
+[CriticalIsingMixing.critical_3d_ising_glauber_mixing](RegistryChallenge.lean) is the sole comparison. The [proof](RegistrySolution.lean) formalizes the finite-subset conclusions of Theorem 1.1(1)–(3) of [*Glauber Dynamics for the Critical 3D Ising Model Mixes in Polynomial Time*](https://doi.org/10.5281/zenodo.25374728) ([Zenodo `v2`](https://zenodo.org/records/25376340)), conditional on Huang's decoupling estimate (Theorem 1.2). See the [public `v2` TeX source](https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/blob/11542ea567a00a2b975fef7313869533c08b82ea/paper/3d_critical_ising_glauber_mixing_v2.tex), lines 110–121 (Theorem 1.1) and lines 123–135 (Theorem 1.2).
 
-## The definitions
+## Setting and Mathlib primitives
 
-`CriticalGlauber/Defs/Basic.lean`.
+The compared statement in [RegistryChallenge.lean](RegistryChallenge.lean) imports only six Mathlib modules (`Mathlib.Analysis.SpecialFunctions.Pow.Real`, `Mathlib.Analysis.SpecialFunctions.Log.Basic`, `Mathlib.Data.Fintype.Pi`, `Mathlib.Algebra.BigOperators.Group.Finset.Basic`, `Mathlib.Data.Nat.Factorial.Basic`, and `Mathlib.Topology.Algebra.InfiniteSum.Real`), introduces zero top-level custom definitions (using 26 explicit theorem-local `let` bindings) and zero custom interface structures, and contains one intentional comparison placeholder.
 
-- A site is `x : Fin 3 → ℤ`. Every nearest-neighbour edge of `ℤ³` is `{x, x + e_i}` for exactly one pair `(x, i)`, and
-  the couplings are `J : Site → Fin 3 → ℝ`, with `J x i` the coupling of that edge. `CouplingsBetween J β` says
-  `0 ≤ J ≤ β` on every edge.
-- A spin is a Boolean value, read as `+1` or `-1`. `Config Λ` is a configuration on the finite set `Λ`; a boundary
-  condition `η` gives the spins outside `Λ`.
-- `isingMeasure Λ J h η` is the measure `μ(σ) ∝ exp(∑ J_xy σ_x σ_y + ∑_{x ∈ Λ} h_x σ_x)`, the first sum over the
-  nearest-neighbour edges that meet `Λ`, with the spins of `η` outside `Λ`. Free boundary conditions are the case
-  `J = 0` across the boundary of `Λ`.
-- `expect`, `variance`; `condMeasure μ A σ` is the conditional law given the spins of `σ` outside `A`, and
-  `condVar μ A f σ` the conditional variance `Var_A(f)`.
-- `dirichletForm μ f = ∑_{x ∈ Λ} μ[Var_x(f)]` is the Dirichlet form of heat-bath Glauber dynamics, which resamples
-  each spin at rate one from its conditional law. `spectralGap μ` is the infimum of `dirichletForm μ f / variance μ f`
-  over all `f` with `variance μ f ≠ 0`. When `Λ` is empty there is no such `f`, and the infimum is `0` by Lean's
-  convention; the gap statements therefore assume `Λ` nonempty, as the paper does.
-- `InBox Λ a L` says `Λ ⊆ ∏_i [a_i, a_i + L)`. `supDist` is the maximum distance `max_i |x_i - y_i|`.
-- `DependsOn U a` says that `a` is a function of the spins on `U`. `marginalProb μ B b` is the probability that the
-  spins on `B` equal `b`, and `jointProb μ B D b e` the probability that they equal `b` on `B` and `e` on `D`.
+The [proof](RegistrySolution.lean) uses the same six public Mathlib imports and privately imports only `CriticalGlauber.Proofs.Poincare`, `CriticalGlauber.Proofs.Entropy`, and `CriticalGlauber.Proofs.Mixing`, discharging the theorem with zero open proofs, zero warnings in `RegistrySolution`, and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). All files under `CriticalGlauber/` are retained byte-for-byte unchanged from the public `v2` release (commit `11542ea567a00a2b975fef7313869533c08b82ea`).
 
-`CriticalGlauber/Defs/Entropy.lean`: `entropy μ f = μ[f log f] - μ[f] log μ[f]`; `covariance`; `condCov`; and
-`dirichletPair μ f g = ∑_{x ∈ Λ} μ[Cov_x(f, g)]`, the bilinear Dirichlet form `𝓔(f, g)`. `dirichletPair_self` proves
-`dirichletPair μ f f = dirichletForm μ f`.
+Model conventions retained verbatim from `CriticalGlauber.Defs`:
 
-`CriticalGlauber/Defs/Dynamics.lean`: `heatBathStep μ f = |Λ|⁻¹ ∑_{x ∈ Λ} E_x f` is one step of the chain that
-resamples a uniformly chosen site, acting on functions; `heatBathSemigroup μ t f = ∑_k e^(-nt) (nt)^k / k! ·
-(heatBathStep μ)^k f`, with `n = |Λ|`, is the semigroup of the continuous-time dynamics with rate one per site.
-`(heatBathSemigroup μ t f)(σ)` is the mean of `f` at time `t` started from `σ`, and the total-variation distance from
-`μ` at time `t` is the supremum of `|(heatBathSemigroup μ t f)(σ) - μ[f]|` over `0 ≤ f ≤ 1`.
-`heatBathSemigroup_summable` proves that the series converges.
+- A lattice site is `Site := Fin 3 → ℤ`. Each nearest-neighbour edge `{x, x + e_i}` is indexed once by `(x, i)` with coupling `J x i : ℝ`; `CouplingsBetween J β` means `0 ≤ J x i ≤ β` for every `(x, i)`.
+- A spin is a Boolean (`true ↦ +1`, `false ↦ -1`). On a finite subset `Λ ⊆ ℤ³`, `Config Λ := Λ → Bool`, `extend σ η` extends `σ` by the boundary assignment `η` off `Λ`, and `isingMeasure Λ J h η` is the Gibbs law `μ(σ) ∝ exp(∑_{e meets Λ} J_e σ_x σ_y + ∑_{x ∈ Λ} h_x σ_x)`. Free boundary conditions correspond to `J = 0` across the boundary of `Λ`.
+- `dirichletForm μ f = ∑_{x ∈ Λ} μ[Var_x(f)]` and `dirichletPair μ f g = ∑_{x ∈ Λ} μ[Cov_x(f, g)]` are the quadratic and bilinear Dirichlet forms of rate-one single-site heat-bath Glauber dynamics; `spectralGap μ` is the infimum of `dirichletForm μ f / variance μ f` over `f` with `variance μ f ≠ 0` (so `Λ.Nonempty` is required for the spectral gap bound).
+- `entropy μ f = μ[f log f] - μ[f] log μ[f]` is the entropy functional; `heatBathStep μ f = |Λ|⁻¹ ∑_{x ∈ Λ} E_x f` and `heatBathSemigroup μ t f = ∑_k e^(-|Λ| t) (|Λ| t)^k / k! · (heatBathStep μ)^k f` define the continuous-time rate-one-per-site heat-bath semigroup.
 
-`CriticalGlauber/Defs/Huang.lean`: the hypothesis `HuangDecoupling βc` (next section).
+## External hypothesis (`HuangDecoupling`)
 
-## Taken as given
+The sole external input enters as the explicit hypothesis `HuangDecoupling βc` (never as a custom axiom), corresponding to [T. C. Huang, *Construction of the three-dimensional Ising conformal field theory*](https://hexagonmath.org/2612.02399v1) (`hexagon:2612.02399v1`, preprint), final constant-ratio assertion of Corollary 14.7 together with Section 14.4.1 (printed pp. 84 and 86, PDF pp. 87 and 89), restated as Theorem 1.2 in v2 TeX lines 123–135:
 
-One cited result, taken as an explicit hypothesis of the theorems that use it, never as an axiom:
+- For all `0 < c₁ ≤ C₁`, there exists `K : ℝ` such that for every finite `Λ`, couplings `0 ≤ J ≤ βc`, arbitrary field `h`, arbitrary boundary assignment `η`, subsets `B, D ⊆ Λ`, and real scale `ℓ ≥ 1` with `ℓ^∞` diameter of `B` at most `C₁ ℓ` and `ℓ^∞` distance `dist(B, D) ≥ c₁ ℓ` (which implies `B` and `D` are disjoint), every pair of assignments `b, e` with positive joint probability satisfies `|log(μ_{BD}(b, e) / (μ_B(b) μ_D(e)))| ≤ K`.
+- On a finite subset `Λ`, only finitely many field values and neighbouring external spins affect the energy; external spins act as pins away from `B ∪ D`, and arbitrary couplings in `[0, βc]` correspond to weakened bonds on a finite subgraph.
+- The formal theorems hold for any real coupling bound `βc` satisfying `HuangDecoupling βc`; criticality enters solely through that premise. The library separately proves `CriticalGlauber.huangDecoupling_zero : HuangDecoupling 0` (product measure), which verifies satisfiability of the predicate without establishing it at criticality. No Lean proof of Huang's estimate is included.
 
-- **Huang, Corollary 14.7 with §14.4.1** (the decoupling estimate from the construction of the three-dimensional Ising
-  conformal field theory; Theorem 1.2 of the paper), as `HuangDecoupling βc`: for all `0 < c₁ ≤ C₁` there is `K` such
-  that for every Ising measure `isingMeasure Λ J h η` with couplings in `[0, βc]`, and all `B, D ⊆ Λ` with `ℓ^∞`
-  diameter of `B` at most `C₁ ℓ` and `ℓ^∞` distance from `B` to `D` at least `c₁ ℓ` for some `ℓ ≥ 1`, every pair of
-  assignments `b, e` of positive probability satisfies `|log(μ_BD(b, e)/(μ_B(b) μ_D(e)))| ≤ K`. The spins outside `Λ`
-  are pins outside `B ∪ D`, as the cited statement allows.
+## Structure of the theorem and proof routes
 
-In the Lean statements `βc` bounds the couplings, and criticality enters only through this hypothesis: each theorem
-holds for every `βc` at which the estimate holds, in particular for the critical point, where Huang proves it.
-`huangDecoupling_zero` proves that the hypothesis holds at `βc = 0`, so it is not contradictory.
+The single compared theorem conjoins the three finite-subset conclusions of Theorem 1.1(1)–(3) under `∀ βc, HuangDecoupling βc →`, preserving three separate real existential exponents `C` (without positivity predicates, each chosen before `L ≥ 2` and the system). The paper prints a single common `C`, which follows informally by monotonicity for `L ≥ 2` outside these signatures, while these signatures do not assert a single shared witness.
 
-## Proved
+1. **Spectral gap (Theorem 1.1(1), `CriticalGlauber.Proofs.Poincare`):** cuts `⌈s/4⌉` layers from both ends of a longest side `s` at every scale down to single sites, applying `HuangDecoupling` at every scale `ℓ ≥ 1` together with the Doeblin maximal-correlation bound and two-block spectral comparison, treating every `Λ` in a box directly (without invoking Lemma 3.4).
+2. **Modified log-Sobolev inequality (Theorem 1.1(2), `CriticalGlauber.Proofs.Entropy`):** allows empty `Λ` (where both sides vanish) and strictly positive `f > 0`; proves entropy factorization by pointwise reweighting of the joint law of separated remainders to the product of marginals rather than the variational argument of Section 2, using the same multiscale recursion.
+3. **Worst-start mixing time (Theorem 1.1(3), `CriticalGlauber.Proofs.Mixing`):** for nonempty `Λ`, every `t ≥ L^C`, every `0 ≤ f ≤ 1`, and every starting state `σ`, applies `HuangDecoupling` at single-site scale after a preliminary run to control low-marginal spins, bounds the equilibrium mass of remaining states from below, applies the Poincaré decay bound to the remaining discrete steps, and averages over the Poisson clock.
 
-- **Theorem 1.1(1)** (`thm_1_1_1`, and `thm_1_1_1_poincare` in the form `Var_μ(f) ≤ L^C 𝓔(f, f)`, which for nonempty
-  `Λ` is equivalent): given `HuangDecoupling βc`, there is `C` such that `spectralGap μ ≥ L^(-C)` for every `L ≥ 2`,
-  every nonempty `Λ` contained in a box of side `L`, all couplings in `[0, βc]`, every field and every boundary
-  condition.
-- **Theorem 1.1(2)** (`thm_1_1_2`): given `HuangDecoupling βc`, there is `C` such that `Ent_μ(f) ≤ L^C 𝓔(f, log f)`
-  for every `f > 0`, in the same generality.
-- **Theorem 1.1(3)** (`thm_1_1_3`): given `HuangDecoupling βc`, there is `C` such that for every nonempty `Λ` in the
-  same generality, every `t ≥ L^C`, every initial configuration `σ` and every `f` with `0 ≤ f ≤ 1`,
-  `|(heatBathSemigroup μ t f)(σ) - μ[f]| ≤ 1/4`; that is, `t_mix(1/4) ≤ L^C`, uniformly in the field.
-- **Proposition 2.2** (`prop_2_2`): given `HuangDecoupling βc`, there is `C` such that
-  `Ent_μ(f) ≤ L^C ∑_{x ∈ Λ} μ[Ent_{μ(· | σ off x)}(f)]` for every `f ≥ 0`, in the same generality. The paper writes the
-  constant as `C(2 + L)^C`, which is equivalent for `L ≥ 2`.
-- **Lemma 3.1** (`lem_3_1_condExp`, `lem_3_1_maxCorr`): for a joint law `p ≥ e^(-K) p_X ⊗ p_Y` on finite sets, with
-  `K ≥ 0`, `‖E[g(Y) | X]‖₂ ≤ (1 - e^(-K)) ‖g‖₂` for centred `g`, and the maximal correlation is at most `1 - e^(-K)`.
-- **Lemma 3.2** (`lem_3_2`): for a probability measure with full support and `Λ ⊆ B₁ ∪ B₂`, if `κ ≥ 0` bounds the
-  correlation of centred functions of the spins on `Λ ∖ B₂` and on `Λ ∖ B₁`, then
-  `μ[Var_{B₁}(f)] + μ[Var_{B₂}(f)] ≥ (1 - κ) Var_μ(f)`.
-- **Lemma 3.3** (`lem_3_3`): for the Ising measure on a nonempty `Λ` in the setting of Lemma 3.2,
-  `gap(μ) ≥ (1 - κ) g / 2` whenever `0 ≤ g` and `g` is at most the gap of every conditional measure on `Λ ∩ B₁` and on
-  `Λ ∩ B₂`. An empty block has gap `0` by the convention above, which forces `g = 0`.
-- **Lemma 3.4** (`lem_3_4`): `gap(μ) ≥ e^(-12 β (n + 1))` for every nonempty finite `Λ` with `n` sites and all
-  couplings in `[0, β]`, uniformly in the field and the boundary condition. The paper states it for boxes.
+## Scope boundary
 
-## Not formalized
+This comparison covers only `CriticalIsingMixing.critical_3d_ising_glauber_mixing` (the finite-subset conclusions of Theorem 1.1(1)–(3) conditional on `HuangDecoupling βc`). Periodic boxes (torus), Theorem 4.1, Corollary 4.6, Theorem 5.1, Remark 6.1, Corollary 6.2, and any proof of Huang's decoupling estimate are not formalized. Other declarations retained unchanged in `CriticalGlauber` from public `v2` (including `thm_1_1_1_poincare`, `prop_2_2`, `lem_3_1_condExp`, `lem_3_1_maxCorr`, `lem_3_2`, `lem_3_3`, `lem_3_4`, `heatBathSemigroup_summable`, `dirichletPair_self`, and `huangDecoupling_zero`) remain outside this single comparison.
 
-Theorem 1.1 and Proposition 2.2 on the periodic box; Theorem 4.1 and Corollary 4.6 (the lower bound `gap ≤ C/L²`);
-Theorem 5.1 (the ordered side); Remark 6.1 (Swendsen–Wang); Corollary 6.2 (infinite volume). CLAIM_MAP.tsv gives the
-reasons.
+The [claim map](CLAIM_MAP.tsv) lists the sole compared theorem together with its three underlying declarations in `CriticalGlauber.Paper.Statements`.
 
-## Other routes
+## Checking the result
 
-- Theorem 1.1(1): the printed spectral proof splits boxes of side above `8` and bounds smaller boxes with Lemma 3.4.
-  Lean cuts `⌈s/4⌉` layers at both ends of a longest side `s` at every scale, applies Huang's estimate at every scale
-  `ℓ ≥ 1` (as Theorem 1.2 allows), and recurses down to single sites, so it does not use Lemma 3.4, which is proved
-  separately. It treats every `Λ` contained in a box directly, while the printed spectral proof treats boxes and
-  refers to Section 2 for other sets.
-- Theorem 1.1(2) and Proposition 2.2: Lean reweights the joint law of the two separated remainders to the product of its
-  marginals and bounds the entropy loss pointwise, in place of the variational argument of Section 2; the recursion
-  over scales is the same as for Theorem 1.1(1).
-- Theorem 1.1(3): in place of conditioning on the clock schedule, Lean applies Huang's estimate at the scale of single
-  sites to control the spins of very small marginal probability after a preliminary run, bounds the equilibrium mass
-  of the remaining configurations from below, uses the bound of Theorem 1.1(1) for the decay of variance under the
-  remaining steps, and averages over the Poisson clock.
-- Lemma 3.4: Lean follows the printed proof, with the Efron–Stein inequality for product measures proved by induction
-  over the sites.
-- Some statements hold with fewer hypotheses than they carry: in Lemma 3.1 the second claim does not use that `φ` is
-  centred, and in Lemmas 3.2 and 3.3 the covering `Λ ⊆ B₁ ∪ B₂` is not used.
+See [How to verify](README.md) and [PrintAxioms.lean](PrintAxioms.lean). The permitted axioms are `propext`, `Classical.choice`, and `Quot.sound`. The independent statement module [RegistryChallenge.lean](RegistryChallenge.lean) has one intentional comparison placeholder warning; `RegistrySolution` compiles with zero warnings and zero open proofs; and the unchanged public `v2` library `CriticalGlauber` retains two inherited unused-variable linter warnings (`CriticalGlauber/Proofs/Doeblin.lean:139` `hφ` and `CriticalGlauber/Proofs/TwoBlock.lean:236` `hcover`, corresponding to unused hypotheses noted in the public `v2` guide).
 
-## How the release was checked
+The `CriticalGlauber/` library subtree in this package (`24` `.lean` files, Git tree `516da15e2ee1025d3941908829f6abd3391c765b`) together with `CriticalGlauber.lean`, `lean-toolchain`, and `lake-manifest.json` is retained byte-for-byte unchanged from the public `v2` release (commit `11542ea567a00a2b975fef7313869533c08b82ea`, whose full `lean/` tree was `b3786220c801da1fccc46df1583f90f01c4cd815`). That prior public `v2` `lean/` tree passed six-run full-export verification (`leanchecker --from-export`, `leanchecker-paranoid --from-export`, `lean4lean`, `con-leche`, `con-ron`, and bundled NanoDa) plus `lake comparator` standard and `--paranoid` with standalone NanoDa `0.4.32` on its 13 original statements. On this standalone registry package's frozen Lean and Comparator inputs, independent verification passed cold `bash scripts/check.sh` (`15/15` frozen statement hashes, source scan, full build with only the two documented inherited unused-variable warnings and one intentional placeholder warning, and `[propext, Classical.choice, Quot.sound]` axiom audit of the `4` mapped declarations), a separate independent `#print axioms` run covering `14` declarations including those `4` (all strictly within `[propext, Classical.choice, Quot.sound]`), native `leanchecker` replay of all `25` declaring modules (with the empty import parent confirmed declaration-free), all seven full-export checker runs (`leanchecker --from-export`, `leanchecker-paranoid --from-export`, `lean4lean`, `con-leche`, `con-ron`, bundled NanoDa, and standalone NanoDa `0.4.32` across `20,234` records, with both NanoDa runs reporting one axiom display diagnostic and zero typechecker errors), sandboxed `lake comparator` in standard mode, `--paranoid` mode (`con-ron` and `con-leche` each accepting `19,921` target records), and standalone NanoDa `0.4.32` mode, and a changed-definition negative control (replacing the half-open upper box endpoint `<` with closed `≤` in a separate Challenge, compiled and rejected for mismatched theorem).
 
-- `bash scripts/check.sh` from an empty checkout: it builds every proof, checks the hashes of the frozen statement files,
-  and matches the axioms that Lean reports for each of the 13 theorems with [AUDIT.md](AUDIT.md).
-- `lake comparator`, in standard mode and in `--paranoid` mode, on the 13 statements of `comparator/Challenge.lean`,
-  with NanoDa 0.4.32 as an external kernel in both modes: each run ended with `Your solution is okay!`. The paranoid run
-  also checked the export with Lean's paranoid mode, Lean4Lean, the bundled NanoDa, con-leche and con-ron.
-- Independent kernel checks of the whole library: Lean's `leanchecker` on every module, and an export of all
-  declarations checked by `leanchecker` (default and paranoid), Lean4Lean, the bundled NanoDa, con-leche and con-ron; all
-  six export checker runs accepted every declaration.
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).

@@ -1,34 +1,23 @@
-# Lean proofs: polynomial mixing of critical Ising Glauber dynamics on ℤ³
+# Conditional polynomial mixing of 3D Ising Glauber dynamics on finite box subsets
 
-The paper's link is on the [front page of this repository](https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing).
+The [single compared theorem](RegistryChallenge.lean) proves the finite-subset conclusions of [Theorem 1.1(1)–(3)](https://doi.org/10.5281/zenodo.25374728) (public `v2` TeX lines 110–121) for heat-bath Glauber dynamics of the nearest-neighbour ferromagnetic Ising model on finite subsets `Λ` of boxes of side `L ≥ 2` in `ℤ³`, conditional on the explicit `HuangDecoupling βc` hypothesis ([Huang, Corollary 14.7 and §14.4.1](https://hexagonmath.org/2612.02399v1), `hexagon:2612.02399v1`, restated as Theorem 1.2, v2 TeX lines 123–135), in Lean `v4.35.0`. Preserving three separate real existential exponents `C` (without positivity predicates, each chosen before `L` and the system), it establishes uniformly over all couplings `0 ≤ J ≤ βc`, every field `h`, and every boundary assignment `η`: (1) spectral gap `≥ L^(-C)` for nonempty `Λ`; (2) modified log-Sobolev inequality `Ent_μ(f) ≤ L^C 𝓔(f, log f)` for `f > 0` on every finite `Λ` (allowing empty `Λ`); and (3) worst-start continuous-time total-variation mixing `|(P_t f)(σ) - μ[f]| ≤ 1/4` for nonempty `Λ`, every `t ≥ L^C`, every `0 ≤ f ≤ 1`, and every starting state `σ`.
 
-Lean 4 proves, with Lean's three standard axioms and Huang's decoupling estimate (Corollary 14.7 of the construction of
-the three-dimensional Ising conformal field theory, Theorem 1.2 of the paper), taken as an explicit hypothesis:
-
-- **Theorem 1.1** for every nonempty set `Λ` contained in a box of side `L`, every boundary condition, every field and all
-  couplings in `[0, βc]`: (1) the spectral gap of heat-bath Glauber dynamics is at least `L^(-C)`; (2) the modified
-  logarithmic Sobolev constant is at least `L^(-C)`; (3) the total-variation mixing time from the worst initial state is
-  at most `L^C`.
-- **Proposition 2.2**, the entropy factorization, in the same generality.
-
-With no external input beyond their stated hypotheses, it proves **Lemmas 3.1 to 3.4**: the Doeblin bound on maximal correlation, the two-block spectral
-bound, the block comparison and the field-uniform bound for small volumes.
-
-The periodic box, the lower bound of Theorem 4.1 and Corollary 4.6, Theorem 5.1 and Corollary 6.2 are not formalized.
-What is proved, what each result assumes, and the definitions: [WHAT_TO_READ.md](WHAT_TO_READ.md).
+The [statement](RegistryChallenge.lean) imports only six Mathlib modules, introduces zero top-level custom definitions (26 explicit theorem-local `let` bindings) and zero custom interface structures, and contains one intentional comparison placeholder. The [proof](RegistrySolution.lean) imports the same six Mathlib modules publicly and privately imports only `CriticalGlauber.Proofs.Poincare`, `CriticalGlauber.Proofs.Entropy`, and `CriticalGlauber.Proofs.Mixing`, with zero open proofs, zero warnings in `RegistrySolution`, and only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). The [guide](WHAT_TO_READ.md) explains the model definitions, external hypothesis specialization, proof architecture, and verification checks, and links the [4 mapped declarations](CLAIM_MAP.tsv). Periodic boxes (torus), Theorem 4.1, Corollary 4.6, Theorem 5.1, Remark 6.1, Corollary 6.2, and any proof of Huang's decoupling estimate remain outside this comparison.
 
 ## How to verify
 
-1. Install Lean's toolchain manager `elan`: <https://lean-lang.org/install/>.
-2. In this folder, run
+Install Lean through elan, Git, Bash, Python 3, and GNU coreutils. From this directory run
 
-       bash scripts/check.sh
+```bash
+bash scripts/check.sh
+```
 
-   It fetches the compiled Mathlib library, builds every proof, checks the hashes of the frozen statement files, and
-   compares the axioms that Lean reports for each theorem with [AUDIT.md](AUDIT.md). It ends with these lines:
+The first run downloads pinned Mathlib artifacts if not already cached. The independent statement module (`RegistryChallenge.lean`) has one intentional comparison placeholder warning; `RegistrySolution` compiles with zero warnings and zero open proofs; and the unchanged public `v2` library `CriticalGlauber` retains two inherited unused-variable linter warnings (`CriticalGlauber/Proofs/Doeblin.lean` and `CriticalGlauber/Proofs/TwoBlock.lean`). The command checks frozen hashes, scans all Lean files, builds all targets, and verifies axiom dependencies for all 4 mapped declarations, ending with
 
-       Audited 13 distinct declarations across 13 mapped rows (7 unmapped).
-       PASS Published AUDIT.md matches the permitted axiom reports.
-       PASS Build, source scan and mapped declaration audit.
+```text
+PASS Build, source scan and mapped declaration audit.
+```
+
+Use `lake comparator` (and `lake comparator --paranoid`) in this directory to compare `RegistrySolution` against `RegistryChallenge`.
 
 Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
