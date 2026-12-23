@@ -1,0 +1,20 @@
+{
+  "challenge_module": "CriticalGlauberChallenge",
+  "solution_module": "CriticalGlauberSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "CriticalGlauber.thm_1_1",
+    "CriticalGlauber.mixing_of_decoupling",
+    "CriticalGlauber.thm_4_1",
+    "CriticalGlauber.cor_4_6",
+    "CriticalGlauber.thm_5_1",
+    "CriticalGlauber.thm_5_1_window",
+    "CriticalGlauber.cor_6_2"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
