@@ -30,13 +30,14 @@
 \subjclass[2020]{Primary 82C20; Secondary 60K35, 60J27, 82B27}
 \keywords{Ising model, Glauber dynamics, critical slowing down, mixing time, spectral gap, modified log-Sobolev inequality, entropy factorization, three-dimensional critical point}
 
+\usepackage{xurl}
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize $\vphantom{1}$First version: December 18, 2026.\footnotemark[1]\quad This version: December 18, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25374729}{December 18, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/TYGIT.RZRNK}{mathpreprints.org/TYGIT.RZRNK}
 \end{center}
 \vspace{0.5\baselineskip}
 
@@ -54,12 +55,15 @@ $C/L^{2}$ on free cubes of odd side $L$ and on periodic boxes of side $L$, so th
 $cL^{2}$ and $L^{C}$; and, building on the author's recent work on the ordered phase, that on the ordered side
 $\beta=\beta_c+t$ the upper bounds persist with an extra factor $\exp[C(L/N(t))^{2}]$, where $N(t)=t^{-\nu+o(1)}$ and
 $\nu$ is the correlation-length exponent of the disordered phase. Finally, in zero field, the infinite-volume critical
-dynamics on $\Z^3$ relaxes polynomially fast from every initial configuration. Selected results of this paper are formalized in Lean.\footnotemark[2]
+dynamics on $\Z^3$ relaxes polynomially fast from every initial configuration.\footnotemark[2]
 \end{abstract}
-\footnotetext[1]{\raggedright Public chronology (all times UTC).\\
-2026-12-18, 09:00 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25374729}{doi:10.5281/zenodo.25374729} (latest version at \href{https://doi.org/10.5281/zenodo.25374728}{doi:10.5281/zenodo.25374728}); GitHub (tag v1): \url{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing}\\
-2026-12-18, 09:50 UTC --- v2 (this version; Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25376340}{doi:10.5281/zenodo.25376340} (GitHub tag v2 adds the Lean 4 formalization; scope and Lean source in footnote~2).}
-\footnotetext[2]{\raggedright Core results of this paper are formalized in Lean 4 with zero custom axioms, checked with lake comparator using nanoda 0.4.32; Lean source: \url{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/tree/v2/lean} (Details: Theorem 1.1(1)--(3) and Proposition 2.2 for every nonempty $\Lambda$ contained in a box, from Lean's three standard axioms and Huang's Corollary 14.7 (Theorem 1.2), taken as a hypothesis; Lemmas 3.1--3.4 from Lean's three standard axioms. Not formalized: periodic boxes, Theorem 4.1, Corollary 4.6, Theorem 5.1 and Corollary 6.2.)}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/tree/main/timestamps}{timestamp proofs} on GitHub):
+\leftmargini=2\labelsep\begin{itemize}\raggedright
+\item \textbf{2026-12-18, 09:00 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25374729}{doi:10.5281/zenodo.25374729} (latest \href{https://doi.org/10.5281/zenodo.25374728}{25374728}) $\cdot$ \href{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.04548}{Hexagon 2612.04548}
+\item \textbf{2026-12-18, 09:50 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25376340}{doi:10.5281/zenodo.25376340} $\cdot$ \href{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/tree/v2}{GitHub v2}
+\item \textbf{2026-12-23, 03:31 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25550685}{doi:10.5281/zenodo.25550685} $\cdot$ \href{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{Lean~4 source: \url{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/tree/v2/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32; Palomar entry \texttt{PALOMAR-2026-12-20-000127} v1 at \url{https://palomar-registry.org/entry?id=PALOMAR-2026-12-20-000127&version=1} registers 1 selected statement, Theorem~1.1 for regions in a box from the same estimate of Huang, on tag \url{https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing/tree/v2.01/lean} ). 8 of 13 checked statements are proved unconditionally (Lemmas~3.1--3.4, with~Lemma~3.1 in two parts, two facts about the dynamics as defined in Lean, and a check that Huang's estimate holds at zero coupling), and 5 (Theorem~1.1, with its Part~1 in two forms, and Proposition~2.2, all for regions contained in a box) are proved from the decoupling estimate of~Theorem~1.2, cited from~\cite{Huang}, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorem~1.1 and Proposition~2.2 for periodic boxes, Theorems~4.1 and~5.1, Corollaries~4.6 and~6.2, Remark~6.1, and the lemmas of~Sections~2 and~4 are not formalized as stated.}
 \setcounter{footnote}{2}
 
 \section{Introduction and main results}\label{sec:intro}
@@ -881,7 +885,7 @@ Enlarging the constants covers bounded $t\ge2$ in both estimates.
 \end{proof}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
 
 \begin{thebibliography}{99}
 \bibitem{LS} E.~Lubetzky and A.~Sly, Critical Ising on the square lattice mixes in polynomial time,
