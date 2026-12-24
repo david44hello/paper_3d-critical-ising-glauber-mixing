@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-24 04:18:24 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: 6cc5ab12b6e8e8545147a82d0af9e390a597dac0111d2a00beba6838ecb3bf08
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-24 04:18:18 UTC (signed by DigiCert, serial 0x39F50C44AAC7DE7B5B9D856A1FFC8CDB; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-24 04:18 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #981394 at 2026-12-24 04:56:01 UTC (block hash 00000000000000000001f2cb93f06db41198bf63f5c566388cdc0786e625f829; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 6cc5ab12b6e8e8545147a82d0af9e390a597dac0111d2a00beba6838ecb3bf08) at 2026-12-24 04:18:18 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): 3d_critical_ising_glauber_mixing_v4.pdf.tsr certifies 3d_critical_ising_glauber_mixing_v4.pdf (SHA-256 35f34a37a68f81aa8cb23c2a684b41972beb87e23b6c3bcbf8bdd0db26f5e14e) at 2026-12-24 04:18:18 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 6cc5ab12b6e8e8545147a82d0af9e390a597dac0111d2a00beba6838ecb3bf08) — Pending Bitcoin confirmation — submitted 2026-12-24 04:18 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): 3d_critical_ising_glauber_mixing_v4.pdf.ots certifies 3d_critical_ising_glauber_mixing_v4.pdf (SHA-256 35f34a37a68f81aa8cb23c2a684b41972beb87e23b6c3bcbf8bdd0db26f5e14e) — Pending Bitcoin confirmation — submitted 2026-12-24 04:18 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 6cc5ab12b6e8e8545147a82d0af9e390a597dac0111d2a00beba6838ecb3bf08) — Confirmed in Bitcoin block #981394 at 2026-12-24 04:56:01 UTC (block 00000000000000000001f2cb93f06db41198bf63f5c566388cdc0786e625f829).
+- OpenTimestamps (.ots): 3d_critical_ising_glauber_mixing_v4.pdf.ots certifies 3d_critical_ising_glauber_mixing_v4.pdf (SHA-256 35f34a37a68f81aa8cb23c2a684b41972beb87e23b6c3bcbf8bdd0db26f5e14e) — Confirmed in Bitcoin block #981394 at 2026-12-24 04:56:01 UTC (block 00000000000000000001f2cb93f06db41198bf63f5c566388cdc0786e625f829).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
