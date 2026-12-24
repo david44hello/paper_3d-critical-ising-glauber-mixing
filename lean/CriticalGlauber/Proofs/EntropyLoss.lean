@@ -2,7 +2,7 @@
 module
 
 public import CriticalGlauber.Proofs.Poincare
-public import CriticalGlauber.Defs.Entropy
+public import CriticalGlauber.Definitions
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring

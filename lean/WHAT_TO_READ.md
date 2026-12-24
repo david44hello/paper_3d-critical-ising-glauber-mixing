@@ -1,122 +1,91 @@
 # What to read
 
-This folder proves in Lean 4 the polynomial bounds of the paper for heat-bath Glauber dynamics of the critical Ising
-model on `ℤ³`, on every set `Λ` contained in a box of side `L`: Theorem 1.1(1) (the spectral gap is at least `L^(-C)`
-when `Λ` is nonempty), Theorem 1.1(2) (the modified logarithmic Sobolev constant is at least `L^(-C)`), Theorem 1.1(3)
-(the mixing time from the worst initial state is at most `L^C` when `Λ` is nonempty) and Proposition 2.2 (entropy
-factorization), for every boundary condition, every field and all couplings in `[0, βc]`, given Huang's decoupling
-estimate (Theorem 1.2 of the paper); and Lemmas 3.1 to 3.4 with no additional external input. No theorem uses an axiom other than Lean's three standard axioms
-`propext`, `Classical.choice` and `Quot.sound`, and there are no custom axioms. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) maps
-the claims of the paper to their theorems, or says that a claim is not formalized; its column `paper_lines` gives line
-numbers in the TeX source of the paper.
+This guide explains what the Lean files prove about *Glauber Dynamics for the Critical 3D Ising Model Mixes in Polynomial Time* and where to look.
 
-## The definitions
+## The short version
 
-`CriticalGlauber/Defs/Basic.lean`.
+1. All definitions that the compared theorems use are in one file, `CriticalGlauber/Definitions.lean`. Its only import is Mathlib. The theorems are in `CriticalGlauber/Paper/Main.lean`.
+2. `CriticalGlauberChallenge.lean` repeats the definitions and states the seven compared theorems with open proofs. To know what is claimed, read this one file. Lean checks the rest.
+3. Theorem 1.1 is proved given one printed result of T. C. Huang, Theorem 4.1 given three, Corollary 4.6 given four and Corollary 6.2 given three. `mixing_of_decoupling` takes the estimate of Theorem 1.1 as a condition on its number $\beta$. Theorem 5.1 is proved given two results of Huang, two of one earlier paper of the author and four of another one.
+4. No step of the paper is a hypothesis, and there is no custom axiom.
 
-- A site is `x : Fin 3 → ℤ`. Every nearest-neighbour edge of `ℤ³` is `{x, x + e_i}` for exactly one pair `(x, i)`, and
-  the couplings are `J : Site → Fin 3 → ℝ`, with `J x i` the coupling of that edge. `CouplingsBetween J β` says
-  `0 ≤ J ≤ β` on every edge.
-- A spin is a Boolean value, read as `+1` or `-1`. `Config Λ` is a configuration on the finite set `Λ`; a boundary
-  condition `η` gives the spins outside `Λ`.
-- `isingMeasure Λ J h η` is the measure `μ(σ) ∝ exp(∑ J_xy σ_x σ_y + ∑_{x ∈ Λ} h_x σ_x)`, the first sum over the
-  nearest-neighbour edges that meet `Λ`, with the spins of `η` outside `Λ`. Free boundary conditions are the case
-  `J = 0` across the boundary of `Λ`.
-- `expect`, `variance`; `condMeasure μ A σ` is the conditional law given the spins of `σ` outside `A`, and
-  `condVar μ A f σ` the conditional variance `Var_A(f)`.
-- `dirichletForm μ f = ∑_{x ∈ Λ} μ[Var_x(f)]` is the Dirichlet form of heat-bath Glauber dynamics, which resamples
-  each spin at rate one from its conditional law. `spectralGap μ` is the infimum of `dirichletForm μ f / variance μ f`
-  over all `f` with `variance μ f ≠ 0`. When `Λ` is empty there is no such `f`, and the infimum is `0` by Lean's
-  convention; the gap statements therefore assume `Λ` nonempty, as the paper does.
-- `InBox Λ a L` says `Λ ⊆ ∏_i [a_i, a_i + L)`. `supDist` is the maximum distance `max_i |x_i - y_i|`.
-- `DependsOn U a` says that `a` is a function of the spins on `U`. `marginalProb μ B b` is the probability that the
-  spins on `B` equal `b`, and `jointProb μ B D b e` the probability that they equal `b` on `B` and `e` on `D`.
+## The inputs
 
-`CriticalGlauber/Defs/Entropy.lean`: `entropy μ f = μ[f log f] - μ[f] log μ[f]`; `covariance`; `condCov`; and
-`dirichletPair μ f g = ∑_{x ∈ Λ} μ[Cov_x(f, g)]`, the bilinear Dirichlet form `𝓔(f, g)`. `dirichletPair_self` proves
-`dirichletPair μ f f = dirichletForm μ f`.
+The first four are printed in T. C. Huang, *Construction of the three-dimensional Ising conformal field theory*, [Hexagon 2612.02399v1](https://hexagonmath.org/2612.02399v1). The numbers in Lean are those of version 1, which the paper cites.
 
-`CriticalGlauber/Defs/Dynamics.lean`: `heatBathStep μ f = |Λ|⁻¹ ∑_{x ∈ Λ} E_x f` is one step of the chain that
-resamples a uniformly chosen site, acting on functions; `heatBathSemigroup μ t f = ∑_k e^(-nt) (nt)^k / k! ·
-(heatBathStep μ)^k f`, with `n = |Λ|`, is the semigroup of the continuous-time dynamics with rate one per site.
-`(heatBathSemigroup μ t f)(σ)` is the mean of `f` at time `t` started from `σ`, and the total-variation distance from
-`μ` at time `t` is the supremum of `|(heatBathSemigroup μ t f)(σ) - μ[f]|` over `0 ≤ f ≤ 1`.
-`heatBathSemigroup_summable` proves that the series converges.
+| Lean | Version 1 | Version 2 | Content |
+| --- | --- | --- | --- |
+| `HuangDecoupling` | Corollary 14.7 with Section 14.4.1 | Corollary 14.10 | Theorem 1.2 of the paper: the spins in two sets at a distance comparable to the diameter of one of them are independent up to a constant factor, for couplings in $[0,\beta_c]$ that may differ from bond to bond, every field and every boundary condition |
+| `PairAverageBound` | (4.20) | (3.9) | The pair correlation $G(z)$ at maximum distance $r\ge1$ is comparable to the average $A_r$ |
+| `AverageRatioBound` | (7.12) | (7.1) | Power bounds for the ratios $A_r/A_L$ with exponents $1<p<q<3/2$ |
+| `PlusBoundaryBound` | Theorem 14.4, upper bound | Theorem 14.8, (14.18) | The mean of a central spin with plus boundary at distance $r\ge1$ is at most a constant times $\sqrt{A_r}$ |
 
-`CriticalGlauber/Defs/Huang.lean`: the hypothesis `HuangDecoupling βc` (next section).
+The other two are results of earlier papers of the author. They are proved there by hand. They are not in Lean.
 
-## Taken as given
+| Lean | Source | Content |
+| --- | --- | --- |
+| `DisorderedExponents` | [Hexagon 2612.03280](https://hexagonmath.org/2612.03280), Theorem 1.1 and (1.4) | $\xi(\beta_c-t)=t^{-\nu+o(1)}$ for the correlation length, $A_r=r^{-2\Delta+o(1)}$, and $1<2\Delta<3-1/\nu<2.71$ |
+| `OrderedEstimates` | [doi:10.5281/zenodo.25367927](https://doi.org/10.5281/zenodo.25367927), Lemma 2.1(b), Theorem 2.5(iv), Proposition 2.10, Theorem 1.1(i) | Four statements at $\beta_c+t$: the square of the magnetization is at most the pair correlation, the decoupling estimate holds up to a multiple of the scale $N(t)$, a lower bound for $N(t)$, and the exponent $\nu\Delta$ of the magnetization |
 
-One cited result, taken as an explicit hypothesis of the theorems that use it, never as an axiom:
+| Theorem | Inputs |
+| --- | --- |
+| `thm_1_1` | `HuangDecoupling` for $\beta_c$ |
+| `mixing_of_decoupling` | `HuangDecoupling` for the number $\beta$ of the theorem. Huang's result is the case $\beta=\beta_c$, for other $\beta$ it is a condition |
+| `thm_4_1` | `PairAverageBound`, `AverageRatioBound`, `PlusBoundaryBound` |
+| `cor_4_6` | `PairAverageBound`, `AverageRatioBound`, `PlusBoundaryBound`, `HuangDecoupling` |
+| `thm_5_1`, `thm_5_1_window` | `PairAverageBound`, `AverageRatioBound`, `DisorderedExponents`, `OrderedEstimates` |
+| `cor_6_2` | `AverageRatioBound`, `PlusBoundaryBound`, `HuangDecoupling` |
 
-- **Huang, Corollary 14.7 with §14.4.1** (the decoupling estimate from the construction of the three-dimensional Ising
-  conformal field theory; Theorem 1.2 of the paper), as `HuangDecoupling βc`: for all `0 < c₁ ≤ C₁` there is `K` such
-  that for every Ising measure `isingMeasure Λ J h η` with couplings in `[0, βc]`, and all `B, D ⊆ Λ` with `ℓ^∞`
-  diameter of `B` at most `C₁ ℓ` and `ℓ^∞` distance from `B` to `D` at least `c₁ ℓ` for some `ℓ ≥ 1`, every pair of
-  assignments `b, e` of positive probability satisfies `|log(μ_BD(b, e)/(μ_B(b) μ_D(e)))| ≤ K`. The spins outside `Λ`
-  are pins outside `B ∪ D`, as the cited statement allows.
+None of the inputs is about dynamics. Two results that the paper cites are proved in the library. The paper's input (G2) for Theorem 4.1, Lemma 4.8 of Huang, follows from the upper bound in Theorem 14.4 of Huang, (7.12) of Huang and the inequality of Griffiths, Hurst and Sherman (`pairCorr_sub_free_le`). The uniqueness of the critical Gibbs measure, for which the paper cites Aizenman, Duminil-Copin and Sidoravicius, follows from the same two results of Huang (`exists_unique_gibbs`).
 
-In the Lean statements `βc` bounds the couplings, and criticality enters only through this hypothesis: each theorem
-holds for every `βc` at which the estimate holds, in particular for the critical point, where Huang proves it.
-`huangDecoupling_zero` proves that the hypothesis holds at `βc = 0`, so it is not contradictory.
+## The main theorems
 
-## Proved
+| Paper | Lean |
+| --- | --- |
+| Theorem 1.1, (1) to (3), and Proposition 2.2 | `thm_1_1` |
+| The same for couplings in $[0,\beta]$, for any $\beta$ with the decoupling estimate (not in the paper) | `mixing_of_decoupling` |
+| Theorem 4.1 | `thm_4_1` |
+| Corollary 4.6 | `cor_4_6` |
+| Theorem 5.1 | `thm_5_1` |
+| After Theorem 5.1: polynomial bounds for $0<t\le L^{-1/\nu-\varepsilon}$ | `thm_5_1_window` |
+| Corollary 6.2 | `cor_6_2` |
 
-- **Theorem 1.1(1)** (`thm_1_1_1`, and `thm_1_1_1_poincare` in the form `Var_μ(f) ≤ L^C 𝓔(f, f)`, which for nonempty
-  `Λ` is equivalent): given `HuangDecoupling βc`, there is `C` such that `spectralGap μ ≥ L^(-C)` for every `L ≥ 2`,
-  every nonempty `Λ` contained in a box of side `L`, all couplings in `[0, βc]`, every field and every boundary
-  condition.
-- **Theorem 1.1(2)** (`thm_1_1_2`): given `HuangDecoupling βc`, there is `C` such that `Ent_μ(f) ≤ L^C 𝓔(f, log f)`
-  for every `f > 0`, in the same generality.
-- **Theorem 1.1(3)** (`thm_1_1_3`): given `HuangDecoupling βc`, there is `C` such that for every nonempty `Λ` in the
-  same generality, every `t ≥ L^C`, every initial configuration `σ` and every `f` with `0 ≤ f ≤ 1`,
-  `|(heatBathSemigroup μ t f)(σ) - μ[f]| ≤ 1/4`; that is, `t_mix(1/4) ≤ L^C`, uniformly in the field.
-- **Proposition 2.2** (`prop_2_2`): given `HuangDecoupling βc`, there is `C` such that
-  `Ent_μ(f) ≤ L^C ∑_{x ∈ Λ} μ[Ent_{μ(· | σ off x)}(f)]` for every `f ≥ 0`, in the same generality. The paper writes the
-  constant as `C(2 + L)^C`, which is equivalent for `L ≥ 2`.
-- **Lemma 3.1** (`lem_3_1_condExp`, `lem_3_1_maxCorr`): for a joint law `p ≥ e^(-K) p_X ⊗ p_Y` on finite sets, with
-  `K ≥ 0`, `‖E[g(Y) | X]‖₂ ≤ (1 - e^(-K)) ‖g‖₂` for centred `g`, and the maximal correlation is at most `1 - e^(-K)`.
-- **Lemma 3.2** (`lem_3_2`): for a probability measure with full support and `Λ ⊆ B₁ ∪ B₂`, if `κ ≥ 0` bounds the
-  correlation of centred functions of the spins on `Λ ∖ B₂` and on `Λ ∖ B₁`, then
-  `μ[Var_{B₁}(f)] + μ[Var_{B₂}(f)] ≥ (1 - κ) Var_μ(f)`.
-- **Lemma 3.3** (`lem_3_3`): for the Ising measure on a nonempty `Λ` in the setting of Lemma 3.2,
-  `gap(μ) ≥ (1 - κ) g / 2` whenever `0 ≤ g` and `g` is at most the gap of every conditional measure on `Λ ∩ B₁` and on
-  `Λ ∩ B₂`. An empty block has gap `0` by the convention above, which forces `g = 0`.
-- **Lemma 3.4** (`lem_3_4`): `gap(μ) ≥ e^(-12 β (n + 1))` for every nonempty finite `Λ` with `n` sites and all
-  couplings in `[0, β]`, uniformly in the field and the boundary condition. The paper states it for boxes.
+`CLAIM_MAP.tsv` lists the numbered results of the paper with their Lean names, their inputs and their conditions.
 
-## Not formalized
+## How the objects are defined
 
-Theorem 1.1 and Proposition 2.2 on the periodic box; Theorem 4.1 and Corollary 4.6 (the lower bound `gap ≤ C/L²`);
-Theorem 5.1 (the ordered side); Remark 6.1 (Swendsen–Wang); Corollary 6.2 (infinite volume). CLAIM_MAP.tsv gives the
-reasons.
+- **Laws.** `isingMeasure Λ J h η` is the Ising law on the finite set $\Lambda$ with a coupling `J x i` for the bond $\{x,x+e_i\}$, the field `h` and the boundary condition `η`. Coupling 0 across the boundary gives the free boundary. `torusMeasure L J h` is the law on $\mathbb{T}_L$, represented by $[0,L)^3$ with neighbours modulo $L$. In $\mathbb{T}_2$ two bonds join each pair of neighbours. Setting one of the two couplings to 0 for each pair of neighbours gives the simple graph, and Corollary 4.6 has both.
+- **Dynamics in finite volume.** `heatBathSemigroup` is the semigroup of the dynamics with rate one for each site, `spectralGap` is the infimum of $\mathcal E(f,f)/\mathrm{Var}(f)$, and `MixingBounds μ A` collects the four bounds with the constant $A$. The mixing time is stated as: for every time $t\ge A$ and every start the total variation distance is at most $1/4$.
+- **Critical model.** `criticalCoupling` is the infimum of the couplings at which the spontaneous magnetization is positive. `pairCorr` is the limit of the pair correlations over free cubes, `cubeAverage r` is $A_r=r^{-3}\sum_{|z|\le r}G(z)$, and `correlationLength` is the inverse of the exponential rate of decay along an axis, used for $0<\beta<\beta_c$.
+- **The scale $N(t)$.** `excessScale δ β` is the first distance $n\ge1$ at which $G_\beta(z)-G_{\beta_c}(z)\ge\delta A_n$ for some $z$ with $|z|=n$. Theorem 5.1 holds for every tolerance $0<\delta\le\delta_0$ with some $\delta_0>0$.
+- **The exponent $\nu$.** The paper writes $\nu=1/(3-E)$, where $E$ is the least positive even scaling dimension. Lean has no such dimension. There $\nu$ is the exponent of the correlation length below $\beta_c$.
+- **Dynamics on $\mathbb{Z}^3$.** `latticeDynamics β t F ξ` is the limit of the dynamics in the cubes $Q_n$ with the spins outside frozen at their initial values. Corollary 6.2 says for continuous $F$ at $\beta_c$ that this limit exists uniformly in the start and in bounded times $t\ge0$, that it is a semigroup, what its generator is on functions of finitely many spins, and that at each time it is the mean under a law on the configurations.
+- **The exponent $b$.** `FactorizationExponent η` says for the critical model without a field that the entropy factorization in the cubes $Q_r$, $r\ge2$, has a constant of at most a multiple of $r^\eta$, for every boundary condition. As in the paper $b=p/(2\eta)$, where $p>1$ is the lower exponent in `AverageRatioBound`, for every such $\eta>0$, and Corollary 6.2 says that there is one.
 
-## Other routes
+## Where the Lean proof differs from the paper
 
-- Theorem 1.1(1): the printed spectral proof splits boxes of side above `8` and bounds smaller boxes with Lemma 3.4.
-  Lean cuts `⌈s/4⌉` layers at both ends of a longest side `s` at every scale, applies Huang's estimate at every scale
-  `ℓ ≥ 1` (as Theorem 1.2 allows), and recurses down to single sites, so it does not use Lemma 3.4, which is proved
-  separately. It treats every `Λ` contained in a box directly, while the printed spectral proof treats boxes and
-  refers to Section 2 for other sets.
-- Theorem 1.1(2) and Proposition 2.2: Lean reweights the joint law of the two separated remainders to the product of its
-  marginals and bounds the entropy loss pointwise, in place of the variational argument of Section 2; the recursion
-  over scales is the same as for Theorem 1.1(1).
-- Theorem 1.1(3): in place of conditioning on the clock schedule, Lean applies Huang's estimate at the scale of single
-  sites to control the spins of very small marginal probability after a preliminary run, bounds the equilibrium mass
-  of the remaining configurations from below, uses the bound of Theorem 1.1(1) for the decay of variance under the
-  remaining steps, and averages over the Poisson clock.
-- Lemma 3.4: Lean follows the printed proof, with the Efron–Stein inequality for product measures proved by induction
-  over the sites.
-- Some statements hold with fewer hypotheses than they carry: in Lemma 3.1 the second claim does not use that `φ` is
-  centred, and in Lemmas 3.2 and 3.3 the covering `Λ ⊆ B₁ ∪ B₂` is not used.
+1. **Theorem 1.1.** One recursion over scales (`Mix/Recursion`) covers regions, the periodic box and Theorem 5.1. It works with the probabilities of partial configurations, and the gap comes from the same recursion for the variance. The second proof of the gap in Section 3 is not needed. Its Lemmas 3.1 to 3.4 are in `Paper/Lemmas`.
+2. **Theorem 4.1.** The argument is that of the paper: two separated cubes, light cone, detectability and a Chebyshev polynomial (`Gap/Upper`). But Lemma 4.8 of Huang is not an input. It is proved from two results of Huang, the upper bound in Theorem 14.4 and (7.12).
+3. **Corollary 4.6.** The comparison with a free cube is that of the paper, with a product colouring with 27 colours in place of a greedy one.
+4. **Corollary 6.2.** There is no graphical construction and no coupling. In a cube the dynamics is the exponential of a bounded operator on the continuous functions, and on $\mathbb{Z}^3$ it is the limit. The comparison with the cubes with plus and minus spins outside is an inequality between products of single-site means (`Infinite/OrderCompare`). The mixing time in the cube comes from the entropy factorization with Pinsker's inequality (`Infinite/Sharp`).
 
-## How the release was checked
+## What is not here
 
-- `bash scripts/check.sh` from an empty checkout: it builds every proof, checks the hashes of the frozen statement files,
-  and matches the axioms that Lean reports for each of the 13 theorems with [AUDIT.md](AUDIT.md).
-- `lake comparator`, in standard mode and in `--paranoid` mode, on the 13 statements of `comparator/Challenge.lean`,
-  with NanoDa 0.4.32 as an external kernel in both modes: each run ended with `Your solution is okay!`. The paranoid run
-  also checked the export with Lean's paranoid mode, Lean4Lean, the bundled NanoDa, con-leche and con-ron.
-- Independent kernel checks of the whole library: Lean's `leanchecker` on every module, and an export of all
-  declarations checked by `leanchecker` (default and paranoid), Lean4Lean, the bundled NanoDa, con-leche and con-ron; all
-  six export checker runs accepted every declaration.
+- Remark 2.3, the logarithmic Sobolev inequality for bounded fields. Remark 3.5 with the mixing time that is uniform in strong fields. Mixing times at other levels than $1/4$, and the chain in discrete time.
+- Lemma 2.1 and Lemmas 4.2 to 4.4 as separate statements. Their content is in `Mix/Cut`, `Gap/Pair`, `Gap/Upper` and `Gap/Detect`. Remark 4.5.
+- The bound for $t=L^{-a}$ with $0<a<1/\nu$ after Theorem 5.1. Lean has the bound of the theorem for each $t$.
+- Remark 6.1 on the Swendsen–Wang dynamics, which needs a comparison theorem of Ullrich.
+- The results of others in the introduction, and the meaning of $3-1/\nu$ as a scaling dimension.
+
+## Where the steps of the proof are
+
+| Paper | Folder or file in `CriticalGlauber` | What stands there |
+| --- | --- | --- |
+| Section 2 | `Mix`, `Torus`, `Proofs` | separated blocks, the recursion, the periodic box in charts, entropy, mixing from the worst start |
+| Section 3 | `Paper/Lemmas`, `Proofs` | Lemmas 3.1 to 3.4 |
+| Section 4 | `Gap` | the two theorems on the spectral gap |
+| Section 5 | `Ordered`, `Paper/Theorem51` | the scale $N(t)$ and its exponent |
+| Section 6.2 | `Infinite`, `Paper/Corollary62` | the dynamics on $\mathbb{Z}^3$ and its rate |
+| | `Ising`, `Bridge` | correlation inequalities, infinite-volume correlations, plus means and Gibbs measures of the Ising model |
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.

@@ -1,34 +1,33 @@
-# Lean proofs: polynomial mixing of critical Ising Glauber dynamics on ℤ³
+# Lean 4 formalization: Glauber Dynamics for the Critical 3D Ising Model Mixes in Polynomial Time
 
 The paper's link is on the [front page of this repository](https://github.com/david44hello/paper_3d-critical-ising-glauber-mixing).
 
-Lean 4 proves, with Lean's three standard axioms and Huang's decoupling estimate (Corollary 14.7 of the construction of
-the three-dimensional Ising conformal field theory, Theorem 1.2 of the paper), taken as an explicit hypothesis:
+The model is the nearest-neighbour Ising model on $\mathbb{Z}^3$, $\beta_c$ is its critical coupling, and the dynamics is the heat-bath dynamics with rate one for each site. The folder proves the main results of the paper.
 
-- **Theorem 1.1** for every nonempty set `Λ` contained in a box of side `L`, every boundary condition, every field and all
-  couplings in `[0, βc]`: (1) the spectral gap of heat-bath Glauber dynamics is at least `L^(-C)`; (2) the modified
-  logarithmic Sobolev constant is at least `L^(-C)`; (3) the total-variation mixing time from the worst initial state is
-  at most `L^C`.
-- **Proposition 2.2**, the entropy factorization, in the same generality.
+- **Theorem 1.1** (`thm_1_1`). There is $C$ such that for every $L\ge2$ the inverse spectral gap, the inverse modified logarithmic Sobolev constant, the constant of the entropy factorization (Proposition 2.2) and the mixing time (distance $1/4$) from the worst start are at most $L^C$. This holds in every nonempty subset of a box of side $L$ and in the periodic box $\mathbb{T}_L$, for all couplings between $0$ and $\beta_c$, every field and every boundary condition. `mixing_of_decoupling` is the same theorem for couplings between $0$ and $\beta$, for every number $\beta$ for which the decoupling estimate is given. Huang proved it for $\beta_c$, for other $\beta$ it is a condition.
+- **Theorem 4.1** (`thm_4_1`). In the cube $Q_R$ with free boundary, without a field and with all couplings equal to $\beta_c$, the spectral gap is at most $C/R^2$ for all $R\ge1$. The theorem also says that $\beta_c>0$.
+- **Corollary 4.6** (`cor_4_6`). The same in the periodic box: the spectral gap is at most $C/L^2$ for all $L\ge1$.
+- **Theorem 5.1** (`thm_5_1`, `thm_5_1_window`). For couplings up to $\beta_c+t$ with small $t>0$ the bounds of Theorem 1.1 hold with $C(2+L)^C\exp[C(L/N(t))^2]$, and $N(t)=t^{-\nu+o(1)}$. Here $N(t)$ is the first distance at which the pair correlation at $\beta_c+t$ exceeds the critical one by a small fixed fraction of $A_n$ (see the guide), and $\nu$ is the exponent of the correlation length below $\beta_c$. So for every $\varepsilon>0$ they are polynomial in $L$ for $0<t\le L^{-1/\nu-\varepsilon}$ and large $L$.
+- **Corollary 6.2** (`cor_6_2`). Without a field there is exactly one critical Gibbs measure $\mu$ on $\mathbb{Z}^3$, and the dynamics on $\mathbb{Z}^3$ exists and is reversible for it. There are $b=p/(2\eta)>0$ and $C$ (the guide defines $p$ and $\eta$) such that from every start the law of the spins in a finite nonempty set $S$ is at time $t\ge2$ within $C|S|(\log t/t)^b$ of $\mu$ in total variation, and $0\le\mathrm{Cov}_\mu(f,P_tf)\le C\|f\|_\infty^2|S|^2(\log t/t)^{2b}$ for every function $f$ of the spins in $S$.
 
-With no external input beyond their stated hypotheses, it proves **Lemmas 3.1 to 3.4**: the Doeblin bound on maximal correlation, the two-block spectral
-bound, the block comparison and the field-uniform bound for small volumes.
+**What is assumed.** Printed results on the equilibrium model are hypotheses of the theorems that need them: four results of T. C. Huang ([Hexagon 2612.02399v1](https://hexagonmath.org/2612.02399v1)), and for Theorem 5.1 results of two earlier papers of the author, which are proved there by hand and not in Lean. None of them is about dynamics. [WHAT_TO_READ.md](WHAT_TO_READ.md) lists them with their places and says which theorem uses which. No step of the paper itself is assumed, and no axiom is added.
 
-The periodic box, the lower bound of Theorem 4.1 and Corollary 4.6, Theorem 5.1 and Corollary 6.2 are not formalized.
-What is proved, what each result assumes, and the definitions: [WHAT_TO_READ.md](WHAT_TO_READ.md).
+All proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`). The one file with open proofs is `CriticalGlauberChallenge.lean`. It states the seven compared theorems for an independent check with `lake comparator`.
 
 ## How to verify
 
-1. Install Lean's toolchain manager `elan`: <https://lean-lang.org/install/>.
-2. In this folder, run
+Install Lean 4 with `elan` and run, in this folder:
 
-       bash scripts/check.sh
+```bash
+./scripts/check.sh
+```
 
-   It fetches the compiled Mathlib library, builds every proof, checks the hashes of the frozen statement files, and
-   compares the axioms that Lean reports for each theorem with [AUDIT.md](AUDIT.md). It ends with these lines:
+The last line must be `PASS Build, source scan and mapped declaration audit.` The script scans the sources, builds the library and `CriticalGlauberSolution`, and compares the axiom reports of the declarations in `CLAIM_MAP.tsv` with `AUDIT.md`. It does not build `CriticalGlauberChallenge`. The comparator checks that file separately:
 
-       Audited 13 distinct declarations across 13 mapped rows (7 unmapped).
-       PASS Published AUDIT.md matches the permitted axiom reports.
-       PASS Build, source scan and mapped declaration audit.
+```bash
+lake comparator --config=comparator.json
+```
 
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
+The library depends on Mathlib only.
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.

@@ -1,0 +1,191 @@
+version: v0.4
+project:
+  name: >-
+    Conditional bounds for the Glauber dynamics of the three-dimensional Ising model at and near its critical temperature
+  description: >-
+    Seven compared theorems on the heat-bath dynamics, with rate one for each site, of the nearest-neighbour Ising model on
+    Z^3. beta_c is the critical coupling. All are conditional. The hypotheses are printed results on the equilibrium model:
+    four of T. C. Huang, and for theorems (4) and (5) results of two earlier papers of the author, which are proved there by
+    hand and are not in Lean. Only mixing_of_decoupling in (1) takes the first of them as a condition on a number beta. None
+    of them is about dynamics, and each theorem names the ones that it uses.
+    (1) Theorem 1.1, given one result of Huang: there is C such that for every L >= 2, for every nonempty subset of a box of side
+    L with every boundary condition, and for the periodic box T_L, with couplings in [0, beta_c] and every field, the spectral gap
+    is at least L^(-C), the entropy factorization and the modified logarithmic Sobolev inequality hold with the constant L^C, and
+    from time L^C on the total variation distance from equilibrium is at most 1/4 from every start. The theorem
+    mixing_of_decoupling says the same for couplings in [0, beta], for any number beta for which the decoupling
+    estimate is given. Huang proved it for beta_c, for other beta it is a condition.
+    (2) Theorem 4.1, given three results of Huang: beta_c > 0, and in the cube Q_R with free boundary, couplings beta_c and no
+    field the spectral gap is at most C/R^2 for every R >= 1.
+    (3) Corollary 4.6, given four results of Huang: in T_L with couplings beta_c and no field the spectral gap is at most C/L^2 for
+    every L >= 1.
+    (4) Theorem 5.1, given two results of Huang, two of one earlier paper and four of the other: let nu be the exponent of the
+    correlation length for beta below beta_c, and let N(t) be the first distance n >= 1 at which for some site the pair
+    correlation at beta_c + t exceeds the critical one by at least delta A_n, where A_n is n^(-3) times the sum of the
+    critical pair correlation over the cube Q_n. There are C and delta_0 > 0 such that for every 0 < delta <= delta_0, all
+    small t > 0, every L >= 2 and couplings in [0, beta_c + t] the bounds of (1) hold with C (2+L)^C exp(C (L/N(t))^2), and
+    N(t) = t^(-nu+o(1)).
+    (5) So, given the same results, there is C such that for every eps > 0, all large L and all 0 < t <= L^(-1/nu-eps) the bounds
+    of (1) hold with L^C for couplings in [0, beta_c + t].
+    (6) Corollary 6.2, given three results of Huang: at beta_c without a field there is exactly one Gibbs measure mu on Z^3, the
+    dynamics on Z^3 exists on continuous functions as the limit of the dynamics in cubes and is reversible for mu, and there are eta > 0 for which the
+    entropy factorization in the cubes Q_r, r >= 2, has for every boundary condition a constant of at most a multiple of r^eta. For each such eta there is
+    C such that with b = p/(2 eta), where p > 1 is the lower exponent in Huang's bounds for the ratios of the numbers A_n, for
+    every finite nonempty set S and every t >= 2 the law of the spins in S at time t is within C |S| (log t/t)^b of mu in
+    total variation from every start, and 0 <= Cov_mu(f, P_t f) <= C M^2 |S|^2 (log t/t)^(2b) for functions f of the spins in
+    S with values in [-M, M].
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.PR, math-ph, cond-mat.stat-mech]
+  msc2020: [82C20, 60K35, 60J27, 82B27]
+sources:
+- title: "Glauber Dynamics for the Critical 3D Ising Model Mixes in Polynomial Time"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25374728"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25374728
+  relationship: formalizes
+  note: >-
+    Preprint, December 2026. The DOI is the concept DOI for all versions. The compared theorems are Theorem 1.1 with
+    Proposition 2.2, the same for any bound of the couplings (mixing_of_decoupling, not in the paper), Theorem 4.1, Corollary
+    4.6, Theorem 5.1 with the statement after it on polynomial bounds, and Corollary 6.2.
+- title: "Construction of the three-dimensional Ising conformal field theory"
+  authors: [T. C. Huang]
+  id: https://hexagonmath.org/2612.02399v1
+  type: paper
+  location: https://hexagonmath.org/2612.02399v1
+  relationship: other
+  note: >-
+    Preprint, December 2026. Source of four hypotheses, with the numbers of version 1. HuangDecoupling is Corollary 14.7 with
+    Section 14.4.1, for couplings in [0, beta_c] that may differ from bond to bond, PairAverageBound is (4.20),
+    AverageRatioBound is
+    (7.12), and PlusBoundaryBound is the upper bound of Theorem 14.4.
+- title: "The spontaneous magnetization of the 3D Ising model vanishes with exponent Delta/(3-E)"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25367927"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25367927
+  relationship: other
+  note: >-
+    Preprint, December 2026. Source of the four statements of OrderedEstimates: Lemma 2.1(b), Theorem 2.5(iv), Proposition
+    2.10 and Theorem 1.1(i). They are proved there by hand and are not in Lean. Only theorems (4) and (5) use them.
+- title: "Thermal Critical Exponents and Hyperscaling Proved for 3D Ising Magnets"
+  authors: [Dave Goel]
+  id: https://hexagonmath.org/2612.03280
+  type: paper
+  location: https://hexagonmath.org/2612.03280
+  relationship: other
+  note: >-
+    Preprint, December 2026. Source of DisorderedExponents: Theorem 1.1 and (1.4). They are proved there by hand and are not
+    in Lean. Only theorems (4) and (5) use them.
+- title: "Simple proof of the detectability lemma and spectral gap amplification"
+  authors: [Anurag Anshu, Itai Arad, Thomas Vidick]
+  id: arXiv:1602.01210
+  type: paper
+  location: https://arxiv.org/abs/1602.01210
+  relationship: background
+  note: >-
+    Phys. Rev. B 93 (2016), 205142. The library proves the form of this lemma that Theorem 4.1 uses. It is not a hypothesis.
+related_formalizations:
+- id: https://github.com/david44hello/paper_3d-random-field-ising-tc-shift-continuum
+  relationship: builds-on
+  note: >-
+    Lean proofs for the three-dimensional Ising model in a random field, by the same author. The files in
+    CriticalGlauber/Ising, on correlation inequalities, infinite-volume correlations, plus means and Gibbs measures, were
+    taken over from there.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: CriticalGlauberChallenge
+  solution_module: CriticalGlauberSolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    The critical 3D Ising dynamics mixes in polynomial time, given printed equilibrium estimates
+  abstract: >-
+    Machine-checked proofs, from printed results on the equilibrium model, that the heat-bath dynamics of the
+    three-dimensional Ising model at its critical temperature mixes in a time polynomial in the side of the box, for every
+    boundary condition, every field and periodic boxes, that its spectral gap without a field is at most a constant times the
+    inverse square of the side, in cubes with free boundary and in periodic boxes, that the bounds persist slightly below the
+    critical temperature with an explicit factor, and that in the critical dynamics on the infinite lattice the law of
+    the spins in every finite set converges at a polynomial rate from every start.
+status:
+  scope: >-
+    The compared theorems are the main results of the paper: Theorem 1.1 with the periodic boxes and Proposition 2.2, Theorem
+    4.1, Corollary 4.6, Theorem 5.1 and Corollary 6.2, and Theorem 1.1 for any bound of the couplings. The four cited results
+    of T. C. Huang and the cited results of the author's two earlier papers are hypotheses and are not proved here. Not
+    formalized are the bounds of the paper for the mixing time at levels other than 1/4, the chain in discrete time, Remark
+    2.3 (logarithmic Sobolev inequality for bounded fields), Remark 3.5 (mixing time uniform in strong fields), Remark 4.5,
+    the bound along t = L^(-a) with 0 < a < 1/nu after Theorem 5.1, Remark 6.1
+    (Swendsen-Wang dynamics), the results of others in the introduction, and the meaning of 3 - 1/nu as a scaling dimension.
+    Lemmas 2.1 and 4.2 to 4.4 are steps of the proofs and are not stated as in the paper. The second proof of the gap in
+    Section 3 is not needed, and its Lemmas 3.1 to 3.4 are in the library. CriticalGlauberChallenge.lean has seven open
+    proofs, one for each compared theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    (1) The four bounds of Theorem 1.1 and Proposition 2.2 have one common constant. The mixing time is stated as a bound for the total
+    variation distance at every time from L^C on. (2) Theorem 4.1 also says that beta_c > 0. (3) In T_2 two bonds join each
+    pair of neighbours, and Corollary 4.6 also has the case of one bond. (4) The paper writes nu = 1/(3-E), where E is the
+    least positive even scaling dimension. Lean has no such dimension. There nu is the exponent of the correlation length
+    below beta_c. (5) Theorem 5.1 holds for every tolerance delta up to some delta_0 in the definition of N(t), with one
+    constant C for all of them. (6) Corollary 6.2 has clauses that describe the dynamics on Z^3: the limit over cubes, the
+    semigroup, its generator and its laws. It holds for every eta that the paper allows.
+    (7) The proof of Corollary 6.2 has no graphical construction and no coupling. WHAT_TO_READ.md has the details.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: CriticalGlauber
+  statements:
+  - source: "Theorem 1.1, (1) to (3), and Proposition 2.2. One constant C for all L >= 2. For every nonempty set in a box of side L, every boundary condition and every field, and for the periodic box T_L with every field, with couplings in [0, beta_c] that may differ from bond to bond: the spectral gap is at least L^(-C), the entropy factorization and the modified logarithmic Sobolev inequality hold with L^C, and from every start the total variation distance at every time t >= L^C is at most 1/4. Given HuangDecoupling."
+    lean: CriticalGlauber.thm_1_1
+    module: CriticalGlauberChallenge
+    status: proved
+  - source: "Theorem 1.1 and Proposition 2.2 for any bound beta of the couplings. The four bounds of Theorem 1.1 with one constant C for all L >= 2 and all couplings in [0, beta], for every number beta for which HuangDecoupling beta is given. The same sets, periodic boxes, fields and boundary conditions as in Theorem 1.1, which is the case beta = beta_c. More general than the paper, which has beta = beta_c. Huang proved the estimate for beta_c, for other beta it is a condition. Given HuangDecoupling beta."
+    lean: CriticalGlauber.mixing_of_decoupling
+    module: CriticalGlauberChallenge
+    status: proved
+  - source: "Theorem 4.1. beta_c > 0, and for every R >= 1 the spectral gap in the cube Q_R with free boundary, all couplings beta_c and no field is at most C/R^2. Given PairAverageBound, AverageRatioBound, PlusBoundaryBound."
+    lean: CriticalGlauber.thm_4_1
+    module: CriticalGlauberChallenge
+    status: proved
+  - source: "Corollary 4.6. For every L >= 1 the spectral gap in the periodic box T_L with all couplings beta_c and no field is at most C/L^2. In T_2 two bonds join each pair of neighbours, and the last clause is the bound with one bond for each pair. Given PairAverageBound, AverageRatioBound, PlusBoundaryBound, HuangDecoupling."
+    lean: CriticalGlauber.cor_4_6
+    module: CriticalGlauberChallenge
+    status: proved
+  - source: "Theorem 5.1. nu is the exponent of the correlation length below beta_c. There are C and delta_0 > 0 such that for every tolerance 0 < delta <= delta_0 the following holds with N(t) = excessScale delta (beta_c + t). For all small t > 0, with a bound that may depend on delta, N(t) >= 1, and for every L >= 2 and couplings in [0, beta_c + t] the four bounds of Theorem 1.1 hold with C (2 + L)^C exp(C (L/N(t))^2), for the same sets and for T_L. And log N(t)/log(1/t) tends to nu as t decreases to 0. Given PairAverageBound, AverageRatioBound, DisorderedExponents, OrderedEstimates."
+    lean: CriticalGlauber.thm_5_1
+    module: CriticalGlauberChallenge
+    status: proved
+  - source: "After Theorem 5.1: polynomial bounds for 0 < t <= L^(-1/nu - eps). One constant C for every eps > 0, all L from some L_0 on, which may depend on eps, and all 0 < t <= L^(-1/nu - eps): the four bounds of Theorem 1.1 with L^C for couplings in [0, beta_c + t]. Given PairAverageBound, AverageRatioBound, DisorderedExponents, OrderedEstimates."
+    lean: CriticalGlauber.thm_5_1_window
+    module: CriticalGlauberChallenge
+    status: proved
+  - source: "Corollary 6.2. At beta_c without a field: exactly one Gibbs measure mu. On continuous functions the dynamics on Z^3 is the limit of the dynamics in the cubes with frozen spins outside, uniformly in the start and in bounded times t >= 0, is given by laws on the configurations, is a semigroup with generator sum of (E_x F - F) on functions of finitely many spins, and is reversible for mu. There is eta > 0 for which the entropy factorization in Q_r, r >= 2, has a constant of at most a multiple of r^eta for every boundary condition, and for each such eta there is C such that with b = p/(2 eta), where p > 1 is the lower exponent in AverageRatioBound, for every finite nonempty S and every t >= 2: the law of the spins in S is within C |S| (log t/t)^b of mu in total variation, from every start, and for functions f of the spins in S with values in [-M, M] the covariance of f and P_t f lies between 0 and C M^2 |S|^2 (log t/t)^(2b). Given AverageRatioBound, PlusBoundaryBound, HuangDecoupling."
+    lean: CriticalGlauber.cor_6_2
+    module: CriticalGlauberChallenge
+    status: proved

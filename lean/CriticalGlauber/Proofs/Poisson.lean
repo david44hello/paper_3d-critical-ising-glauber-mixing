@@ -1,8 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
-public import CriticalGlauber.Defs.Basic
-public import CriticalGlauber.Defs.Dynamics
+public import CriticalGlauber.Definitions
 public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Analysis.SpecificLimits.Normed
 
